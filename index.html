@@ -1,0 +1,2208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#1d1a2b">
+<title>Pitch Match</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Orbitron:wght@700;900&family=Press+Start+2P&family=Permanent+Marker&family=Noto+Music&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1d1a2b;--ink:#fff;--soft:#b9b4d0;--accent:#ff6b4a;--good:#19b35a;--panel:#2a263d;
+  --sel-bg:#fff;--sel-ink:#1d1a2b;--dot:rgba(255,255,255,.2);--err:#ffb3a3;--chip:rgba(255,255,255,.1);--track:#2a263d;
+  --msg-shadow:0 2px 10px rgba(0,0,0,.35);--staff:#4a4466;--staffline:#fff}
+/* Bright theme: a light, colorful look. Each setting row gets its own color. */
+body[data-theme=light]{--bg:#fff6ec;--ink:#2b2560;--soft:#6a6390;--accent:#ff5e3a;--good:#1fae5b;--panel:#fff;
+  --sel-bg:#6c4cf0;--sel-ink:#fff;--dot:rgba(43,37,96,.15);--err:#c62828;--chip:#fff;--track:#e3ddf7;
+  --msg-shadow:none;--staff:#ddd5f5;--staffline:#6c4cf0;
+  background:linear-gradient(165deg,#fff3e2 0%,#ffe8f1 45%,#e6efff 100%) fixed}
+body[data-theme=light].win{--ink:#fff;--soft:rgba(255,255,255,.92);--chip:rgba(255,255,255,.25);--msg-shadow:0 2px 8px rgba(0,0,0,.18);
+  background:linear-gradient(165deg,#34d27a,#13a152) fixed}
+body[data-theme=light] button:not(.go),body[data-theme=light] .seg{box-shadow:0 2px 10px rgba(60,40,140,.08)}
+body[data-theme=light] .seg button{box-shadow:none}
+body[data-theme=light] button.go{background:linear-gradient(135deg,#ff8a3d,#ff4f6d);box-shadow:0 4px 14px rgba(255,79,109,.3)}
+body[data-theme=light] h1{background:linear-gradient(90deg,#ff4f6d,#ff8a3d 30%,#f2b705 50%,#1fae5b 68%,#2f80ed 84%,#8a4bff);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
+body[data-theme=light] label{color:var(--ink)}
+body[data-theme=light] .seg[data-k=voice] button[aria-pressed=true]{background:#6c4cf0}
+body[data-theme=light] .seg[data-k=lv] button[aria-pressed=true]{background:#ff7a3d}
+body[data-theme=light] .seg[data-k=level] button[aria-pressed=true]{background:#13a89e}
+body[data-theme=light] .seg[data-k=sound] button[aria-pressed=true]{background:#2f80ed}
+body[data-theme=light] .seg[data-k=jump] button[aria-pressed=true]{background:#e83e8c}
+body[data-theme=light] .seg[data-k=theme] button[aria-pressed=true]{background:#ffc531;color:#2b2560}
+body[data-theme=light].win footer button:not(.go),body[data-theme=light].win #quit{background:rgba(255,255,255,.25);color:#fff;box-shadow:none}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 Nunito,system-ui,sans-serif;overflow:hidden;
+  padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);transition:background .25s}
+body.win{background:var(--good)}
+button,select{font:inherit;color:inherit}
+button{border:0;border-radius:14px;min-height:48px;padding:0 18px;font-weight:800;cursor:pointer;background:var(--panel)}
+button:focus-visible,select:focus-visible{outline:3px solid #fff;outline-offset:2px}
+button.go{background:var(--accent);color:#fff}
+.screen{position:absolute;inset:0;display:none;flex-direction:column;padding:inherit}
+.screen.on{display:flex}
+
+/* setup */
+#setup{overflow-y:auto;align-items:center}
+#setup .wrap{width:100%;max-width:460px;padding:28px 20px 40px}
+h1{font-size:44px;line-height:1.05;margin:8px 0 6px;font-weight:900}
+.lead{color:var(--soft);margin:0 0 22px}
+.staff{display:block;width:100%;height:auto;margin:0 0 18px}
+label{display:block;font-weight:800;margin:18px 0 8px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;background:var(--panel);padding:5px;border-radius:16px}
+.seg button{background:transparent;min-height:44px;padding:0 6px;font-size:15px;line-height:1.15}
+.seg button[aria-pressed=true]{background:var(--sel-bg);color:var(--sel-ink)}
+.hint{font-size:14px;color:var(--soft);margin:6px 2px 0}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
+.row label{margin:0}
+.sw{appearance:none;width:56px;height:32px;border-radius:99px;background:var(--track);position:relative;flex:none;cursor:pointer;margin:0}
+.sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--soft);transition:.2s}
+.sw:checked{background:var(--accent)}.sw:checked::after{left:28px;background:#fff}
+#start{width:100%;margin-top:28px;font-size:20px;min-height:58px}
+.seg.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.seg.five button{font-size:20px}
+.seg.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.seg.one{grid-template-columns:1fr;margin-top:8px}
+.seg.quad{grid-template-columns:repeat(4,minmax(0,1fr))}
+#hearbtn{position:absolute;left:12px;bottom:10px;min-height:38px;padding:0 14px;font-size:14px;background:var(--chip);color:var(--soft);border:2px solid transparent}
+#hearbtn.tip{border-color:var(--accent);color:var(--ink);animation:pulse 1.2s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.07)}}
+body.win #hearbtn{background:rgba(0,0,0,.15);color:#fff}
+#dots{display:flex;gap:5px;align-items:center}
+#dots i{width:10px;height:10px;border-radius:50%;background:var(--dot)}
+#dots i.on{background:var(--good)}
+body.win #dots i.on{background:#fff}
+.seg button:disabled{opacity:.45}
+#findbtn{width:100%;margin-top:8px;background:transparent;border:2px solid var(--accent);color:var(--ink)}
+
+/* find my voice */
+#find .wrap{width:100%;max-width:460px;margin:0 auto;padding:8px 20px 30px;display:flex;flex-direction:column;flex:1;overflow-y:auto}
+.say{font-size:clamp(26px,7.5vw,34px);line-height:1.2;font-weight:900;margin:6px 0 26px}
+#rec{min-height:64px;font-size:20px;width:100%}
+.meter{height:12px;background:var(--track);border-radius:99px;margin:18px 0 8px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px}
+#fstat{min-height:1.5em;font-size:16px}
+#welcome .wrap{display:flex;flex-direction:column;gap:14px;justify-content:center;min-height:100%;padding:0 22px;max-width:460px;margin:0 auto;width:100%;box-sizing:border-box}
+#wgo:disabled{opacity:.45}
+.wlist{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.wlist button{min-height:40px;padding:0 16px;font-size:16px;background:var(--chip);color:var(--ink)}
+#welcome input{font-size:22px;text-align:center}
+#fnote{font-size:56px;font-weight:900;line-height:1;margin:10px 0 4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:20px}
+.two button{min-height:56px;font-size:18px}
+#err{color:var(--err);margin-top:14px;font-weight:700}
+.tips{font-size:14px;color:var(--soft);margin-top:22px;padding-left:18px}
+
+/* game */
+header{display:flex;align-items:center;gap:10px;padding:10px 14px}
+header .stat{font-weight:800;font-size:15px;color:var(--soft)}
+header .stat b{color:var(--ink);font-size:20px}
+header .sp{flex:1}
+#quit{min-height:40px;padding:0 14px;font-size:15px}
+#stage{flex:1;position:relative}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+#msg{position:absolute;left:0;right:0;top:14px;text-align:center;font-weight:900;font-size:clamp(26px,8vw,40px);pointer-events:none;text-shadow:var(--msg-shadow)}
+#sub{position:absolute;left:0;right:0;top:calc(14px + clamp(34px,10vw,50px));text-align:center;color:var(--soft);font-weight:700;pointer-events:none}
+body.win #sub,body.win header .stat{color:#fff}
+#alongbtn{position:absolute;right:12px;bottom:10px;min-height:38px;padding:0 14px;font-size:14px;background:var(--chip);color:var(--soft);border:2px solid transparent}
+#alongbtn[aria-pressed=true]{background:var(--sel-bg);color:var(--sel-ink)}
+body.win #alongbtn[aria-pressed=false]{background:rgba(0,0,0,.15);color:#fff}
+footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:10px 14px 14px}
+footer button{min-height:56px;font-size:18px}
+
+/* profile bar, locker, battle */
+[hidden]{display:none!important}
+.screen{z-index:1}
+.profile{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:10px 14px;min-height:66px;margin:0 0 4px;border:2px solid var(--accent)}
+.pdot{font-size:24px;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--good);color:#fff;flex:none}
+.pinfo{flex:1;display:flex;flex-direction:column;line-height:1.25}
+.pinfo small{color:var(--soft);font-weight:700;font-size:13px}
+.pgo{font-size:14px;color:var(--soft);flex:none}
+.ghost{width:100%;margin-top:10px;background:transparent;border:2px solid var(--soft);color:var(--ink)}
+.page{overflow-y:auto}
+.page .wrap{width:100%;max-width:460px;margin:0 auto;padding:6px 20px 40px}
+.rankcard{background:var(--panel);border-radius:16px;padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:center}
+.rankcard .big{font-size:46px;grid-row:span 3;line-height:1}
+.rankcard b{font-size:22px}
+.rankcard small{color:var(--soft);font-weight:700}
+.bar{height:10px;background:var(--track);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.stats div{background:var(--panel);border-radius:12px;padding:8px 4px;text-align:center;font-size:12px;color:var(--soft);font-weight:700;line-height:1.2}
+.stats b{display:block;font-size:19px;color:var(--ink);margin-bottom:2px}
+.pick{display:flex;flex-wrap:wrap;gap:6px}
+.pick button{min-height:44px;padding:0 12px;font-size:15px;position:relative}
+.pick.emoji button{width:48px;padding:0;font-size:24px}
+.pick button[aria-pressed=true]{background:var(--sel-bg);color:var(--sel-ink)}
+.pick button.locked{opacity:.45}
+.pick button.locked::after{content:"🔒";position:absolute;right:-3px;bottom:-5px;font-size:12px}
+#lockhint{min-height:1.4em}
+.achs{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.achs li{background:var(--panel);border-radius:12px;padding:8px 12px;display:grid;grid-template-columns:30px minmax(0,1fr);gap:0 8px;font-size:14px;line-height:1.3}
+.achs li span{font-size:20px;grid-row:span 2;align-self:center}
+.achs li small{color:var(--soft)}
+.achs li.no{opacity:.55}
+.achs li.no span{filter:grayscale(1)}
+input[type=text]{font:inherit;width:100%;padding:12px 14px;border-radius:14px;border:2px solid var(--track);background:var(--panel);color:var(--ink);font-weight:800}
+.colorrow{display:flex;align-items:center;gap:10px}
+input[type=color]{width:60px;height:46px;border:0;border-radius:12px;background:none;padding:0;cursor:pointer}
+.colorrow button{min-height:44px}
+.small{font-size:14px;min-height:40px;margin-top:26px;background:transparent;border:2px solid var(--track);color:var(--soft);width:100%}
+.brow{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;margin-bottom:6px}
+.brow select{font:inherit;border-radius:14px;border:2px solid var(--track);background:var(--panel);color:var(--ink);padding:0 8px;font-weight:800}
+.brow button{min-height:48px;padding:0 14px}
+#bplayers[data-mode=players] select{display:none}
+#bplayers[data-mode=players] .brow{grid-template-columns:minmax(0,1fr) auto}
+.center{text-align:center;display:flex;flex-direction:column;justify-content:center;min-height:100%}
+.who{font-size:clamp(40px,12vw,64px);font-weight:900;line-height:1.05;margin:6px 0;overflow-wrap:anywhere}
+.standings{list-style:none;padding:0;margin:18px 0;display:grid;gap:6px;text-align:left}
+.standings li{background:var(--panel);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;gap:10px;font-weight:800}
+.standings li.top{background:var(--sel-bg);color:var(--sel-ink)}
+.standings h3{margin:10px 0 0;font-size:15px;color:var(--soft)}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 62px);transform:translate(-50%,-16px);opacity:0;z-index:5;background:var(--sel-bg);color:var(--sel-ink);padding:10px 16px;border-radius:14px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.25);width:max-content;max-width:90vw;text-align:center;transition:.3s;pointer-events:none}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+#pop{position:absolute;left:0;right:0;top:38%;text-align:center;font-weight:900;font-size:46px;pointer-events:none;opacity:0;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+#pop.go{animation:pop 1.5s ease-out}
+@keyframes pop{0%{opacity:0;transform:translateY(20px) scale(.8)}15%{opacity:1;transform:translateY(0) scale(1.12)}70%{opacity:1}100%{opacity:0;transform:translateY(-40px)}}
+#stage.shake{animation:shake .5s}
+@keyframes shake{0%,100%{transform:none}20%{transform:translate(-9px,4px)}40%{transform:translate(8px,-5px)}60%{transform:translate(-6px,3px)}80%{transform:translate(4px,-2px)}}
+body.custom button.go{background:var(--accent)!important}
+
+/* ---- unlockable themes ---- */
+body[data-theme=neon]{--bg:#0b0221;--ink:#f5e9ff;--soft:#c9a7ff;--accent:#ff2a6d;--good:#05c290;--panel:rgba(30,10,60,.88);
+  --sel-bg:#05d9e8;--sel-ink:#0b0221;--dot:rgba(255,255,255,.18);--err:#ff9bb3;--chip:rgba(30,10,60,.88);--track:#2d1160;
+  --msg-shadow:0 0 12px #ff2a6d,0 0 28px rgba(255,42,109,.45);--staff:rgba(5,217,232,.28);--staffline:#05d9e8;
+  background:linear-gradient(180deg,#0b0221 0%,#1a0640 55%,#3d0a5c 85%,#7a1263 100%) fixed}
+body[data-theme=neon]::before{content:"";position:fixed;left:-50%;right:-50%;bottom:0;height:42%;pointer-events:none;z-index:0;
+  background:repeating-linear-gradient(90deg,rgba(255,42,109,.4) 0 2px,transparent 2px 64px),repeating-linear-gradient(0deg,rgba(255,42,109,.4) 0 2px,transparent 2px 44px);
+  transform:perspective(320px) rotateX(62deg);transform-origin:bottom;-webkit-mask:linear-gradient(transparent,#000 70%);mask:linear-gradient(transparent,#000 70%)}
+body[data-theme=neon] h1,body[data-theme=neon] #msg{font-family:Orbitron,system-ui,sans-serif;letter-spacing:.03em}
+body[data-theme=neon] h1{color:#05d9e8;font-size:38px;text-shadow:0 0 10px #05d9e8,0 0 26px rgba(255,42,109,.7)}
+body[data-theme=neon] #msg{font-size:clamp(22px,6.5vw,34px)}
+body[data-theme=neon] button.go{background:linear-gradient(90deg,#ff2a6d,#a020f0);box-shadow:0 0 16px rgba(255,42,109,.6)}
+body[data-theme=neon] .seg,body[data-theme=neon] .profile{border:1px solid rgba(5,217,232,.35)}
+body[data-theme=neon] .seg button[aria-pressed=true],body[data-theme=neon] .pick button[aria-pressed=true]{box-shadow:0 0 12px rgba(5,217,232,.7)}
+
+body[data-theme=galaxy]{--bg:#050816;--ink:#f1eeff;--soft:#b8b3e0;--accent:#8b5cf6;--good:#22b877;--panel:rgba(22,20,52,.82);
+  --sel-bg:#c4b5fd;--sel-ink:#140f33;--dot:rgba(255,255,255,.2);--err:#ffb3c7;--chip:rgba(22,20,52,.82);--track:#2a2660;
+  --msg-shadow:0 0 18px rgba(167,139,250,.6);--staff:rgba(196,181,253,.25);--staffline:#e9e3ff;
+  background:radial-gradient(ellipse at 15% 20%,rgba(124,58,237,.45),transparent 50%),radial-gradient(ellipse at 85% 75%,rgba(37,99,235,.38),transparent 55%),
+    radial-gradient(ellipse at 65% 25%,rgba(236,72,153,.25),transparent 45%),#050816 fixed}
+body[data-theme=galaxy]::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(1.5px 1.5px at 30px 40px,#fff,transparent),radial-gradient(1px 1px at 120px 90px,#fff,transparent),
+    radial-gradient(1.5px 1.5px at 200px 20px,#dcd6ff,transparent),radial-gradient(1px 1px at 260px 150px,#fff,transparent),
+    radial-gradient(1px 1px at 80px 190px,#cfe3ff,transparent),radial-gradient(2px 2px at 170px 230px,#fff,transparent),radial-gradient(1px 1px at 230px 260px,#fff,transparent);
+  background-size:290px 290px}
+body[data-theme=galaxy] h1{background:linear-gradient(90deg,#f0abfc,#a78bfa 45%,#60a5fa);-webkit-background-clip:text;background-clip:text;color:transparent;width:fit-content}
+body[data-theme=galaxy] button.go{background:linear-gradient(135deg,#8b5cf6,#3b82f6);box-shadow:0 0 18px rgba(139,92,246,.5)}
+
+body[data-theme=lofi]{--bg:#3b3156;--ink:#fff4ea;--soft:#ead8d2;--accent:#e9967a;--good:#6fbf8e;--panel:rgba(255,236,224,.12);
+  --sel-bg:#f6d6b8;--sel-ink:#3a2e4f;--dot:rgba(255,244,234,.25);--err:#ffd0c2;--chip:rgba(255,236,224,.16);--track:rgba(255,236,224,.18);
+  --msg-shadow:0 2px 10px rgba(40,20,50,.35);--staff:rgba(255,244,234,.22);--staffline:#fff4ea;
+  background:linear-gradient(180deg,#2e2a4f 0%,#5b4a7a 42%,#b47f9b 75%,#efbf9c 100%) fixed}
+body[data-theme=lofi]::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:repeating-linear-gradient(105deg,rgba(255,255,255,.035) 0 1px,transparent 1px 11px)}
+body[data-theme=lofi] h1{font-weight:800;letter-spacing:.06em;text-transform:lowercase}
+body[data-theme=lofi] h1::after{content:" ☕";font-size:.7em}
+body[data-theme=lofi] .seg,body[data-theme=lofi] .profile,body[data-theme=lofi] .stats div,body[data-theme=lofi] .achs li,body[data-theme=lofi] .rankcard{border:1px solid rgba(255,236,224,.18)}
+body[data-theme=lofi] button.go{background:#e9967a;color:#3a2e4f}
+
+body[data-theme=arcade]{--bg:#000;--ink:#fff;--soft:#8fd3ff;--accent:#ff004d;--good:#00b543;--panel:#111;
+  --sel-bg:#ffec27;--sel-ink:#000;--dot:#333;--err:#ff77a8;--chip:#111;--track:#333;
+  --msg-shadow:3px 3px 0 #ff004d;--staff:#1d2b53;--staffline:#29adff;background:#000}
+body[data-theme=arcade]::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:4;
+  background:repeating-linear-gradient(0deg,rgba(255,255,255,.035) 0 1px,transparent 1px 3px)}
+body[data-theme=arcade] h1,body[data-theme=arcade] #msg,body[data-theme=arcade] label,body[data-theme=arcade] .who{font-family:"Press Start 2P",monospace;line-height:1.4}
+body[data-theme=arcade] h1{font-size:28px;color:#ffec27;text-shadow:4px 4px 0 #ff004d}
+body[data-theme=arcade] #msg{font-size:clamp(15px,4.6vw,24px)}
+body[data-theme=arcade] label{font-size:12px}
+body[data-theme=arcade] .who{font-size:clamp(22px,7vw,36px)}
+body[data-theme=arcade] button,body[data-theme=arcade] .seg,body[data-theme=arcade] input,body[data-theme=arcade] .profile,body[data-theme=arcade] .stats div,
+body[data-theme=arcade] .achs li,body[data-theme=arcade] .rankcard,body[data-theme=arcade] .standings li,body[data-theme=arcade] .pdot,body[data-theme=arcade] #toast{border-radius:0}
+body[data-theme=arcade] button:not(.seg button){border:3px solid #fff}
+body[data-theme=arcade] button.go{background:#ff004d}
+
+body[data-theme=street]{--bg:#2c2c31;--ink:#fff;--soft:#d6d6dc;--accent:#ff2e88;--good:#1fbf4c;--panel:rgba(18,18,22,.86);
+  --sel-bg:#ffe600;--sel-ink:#111;--dot:rgba(255,255,255,.22);--err:#ffb3cf;--chip:rgba(18,18,22,.86);--track:#47474f;
+  --msg-shadow:3px 3px 0 #111,0 0 14px rgba(255,46,136,.5);--staff:rgba(255,255,255,.16);--staffline:#ffe600;
+  background:radial-gradient(circle at 12% 18%,rgba(255,46,136,.35),transparent 22%),radial-gradient(circle at 88% 30%,rgba(0,229,255,.28),transparent 20%),
+    radial-gradient(circle at 70% 85%,rgba(255,230,0,.25),transparent 24%),radial-gradient(circle at 20% 80%,rgba(57,255,20,.18),transparent 20%),
+    repeating-linear-gradient(0deg,rgba(0,0,0,.12) 0 2px,transparent 2px 46px),linear-gradient(#3a3a40,#232327) fixed}
+body[data-theme=street] h1,body[data-theme=street] #msg,body[data-theme=street] .who{font-family:"Permanent Marker",cursive;font-weight:400;letter-spacing:.02em}
+body[data-theme=street] h1{color:#ffe600;text-shadow:3px 3px 0 #ff2e88,6px 6px 0 #111;transform:rotate(-2deg);width:fit-content}
+body[data-theme=street] button.go{background:#ff2e88;box-shadow:4px 4px 0 #111}
+body[data-theme=street] .seg button[aria-pressed=true],body[data-theme=street] .pick button[aria-pressed=true]{transform:rotate(-1.5deg)}
+/* the green "you got it" screen always wins over a theme's background */
+body[data-theme].win:not([data-theme=light]){background:var(--good)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}#stage.shake,#pop.go{animation:none}}
+</style>
+</head>
+<body>
+
+<section id="welcome" class="screen">
+  <div class="wrap center">
+    <h1>Pitch Match</h1>
+    <p class="lead">Welcome! Let’s get you set up. First, what’s your name?</p>
+    <input type="text" id="wname" maxlength="16" autocomplete="off" autocapitalize="words" placeholder="Your name" aria-label="Your name">
+    <button id="wgo" class="go" disabled>Next →</button>
+    <p class="hint">Next, you’ll read one sentence out loud so the game can find the notes that fit your voice.</p>
+    <div id="wsaved" hidden>
+      <p class="hint">Played on this phone before? Tap your name:</p>
+      <div id="wlist" class="wlist"></div>
+    </div>
+  </div>
+</section>
+
+<section id="setup" class="screen">
+<div class="wrap">
+  <svg class="staff" viewBox="0 0 420 110" aria-hidden="true">
+    <g style="stroke:var(--staff)" stroke-width="2">
+      <line x1="0" y1="20" x2="420" y2="20"/><line x1="0" y1="38" x2="420" y2="38"/><line x1="0" y1="56" x2="420" y2="56"/><line x1="0" y1="74" x2="420" y2="74"/><line x1="0" y1="92" x2="420" y2="92"/>
+    </g>
+    <line x1="0" y1="56" x2="420" y2="56" style="stroke:var(--staffline)" stroke-width="5"/>
+    <path d="M10 96 C 70 96, 90 30, 150 44 S 230 70, 270 58 S 340 56, 390 56" fill="none" style="stroke:var(--accent)" stroke-width="5" stroke-linecap="round"/>
+    <circle cx="390" cy="56" r="11" style="fill:var(--good)" stroke="#fff" stroke-width="3"/>
+  </svg>
+  <h1>Pitch Match</h1>
+  <p class="lead">Listen to the tone, then sing it. Slide your voice until the dot sits on the line.</p>
+
+  <button id="lockerbtn" class="profile"><span id="pdot" class="pdot">●</span><span class="pinfo"><b id="pname">Set up your locker</b><small id="prank">🥉 Bronze</small></span><span class="pgo">🎒 Locker ›</span></button>
+
+  <label id="l-voice">My voice</label>
+  <div class="seg four" role="group" aria-labelledby="l-voice" data-k="voice">
+    <button data-v="me" id="mebtn">My voice<br><small id="mesub">Not found yet</small></button>
+    <button data-v="high">High<br><small>Sop / Alto</small></button>
+    <button data-v="mid">Middle<br><small>Changing</small></button>
+    <button data-v="low">Low<br><small>Tenor / Bass</small></button>
+  </div>
+  <button id="findbtn">Find my voice</button>
+  <p class="hint">Say a short sentence and the game starts on your natural talking note.</p>
+
+  <label id="l-stage">Level</label>
+  <div class="seg one" style="margin:0 0 8px" role="group" aria-labelledby="l-stage" data-k="lv">
+    <button data-v="warm">🌱 Warm-up · follow me</button>
+  </div>
+  <div class="seg five" role="group" aria-labelledby="l-stage" data-k="lv">
+    <button data-v="1">1</button>
+    <button data-v="2">2</button>
+    <button data-v="3">3</button>
+    <button data-v="4">4</button>
+    <button data-v="5">5</button>
+  </div>
+  <div class="seg one" role="group" aria-labelledby="l-stage" data-k="lv">
+    <button data-v="slide">〰 Slides · just for fun</button>
+  </div>
+  <p class="hint" id="lvhint"></p>
+
+  <label id="l-lvl">Tuning Strictness</label>
+  <div class="seg quad" role="group" aria-labelledby="l-lvl" data-k="level">
+    <button data-v="75">Beginner</button>
+    <button data-v="50">Lenient</button>
+    <button data-v="35">Moderate</button>
+    <button data-v="25">Strict</button>
+  </div>
+  <p class="hint" id="lvlhint"></p>
+
+  <label id="l-sound">Tone sound</label>
+  <div class="seg" role="group" aria-labelledby="l-sound" data-k="sound">
+    <button data-v="sine">Pure</button>
+    <button data-v="strings">Strings</button>
+    <button data-v="piano">Piano</button>
+  </div>
+  <p class="hint" id="soundhint"></p>
+
+  <label id="l-jump">Jump between notes</label>
+  <div class="seg" role="group" aria-labelledby="l-jump" data-k="jump">
+    <button data-v="2">Small step</button>
+    <button data-v="5">Medium</button>
+    <button data-v="12">Anywhere</button>
+  </div>
+
+  <label id="l-view">Show notes as</label>
+  <div class="seg two" role="group" aria-labelledby="l-view" data-k="view">
+    <button data-v="lines">〰 Lines</button>
+    <button data-v="staff">🎼 Sheet music</button>
+  </div>
+  <div id="clefbox">
+    <label id="l-clef">Clef</label>
+    <div class="seg quad" role="group" aria-labelledby="l-clef" data-k="clef">
+      <button data-v="auto">Auto</button>
+      <button data-v="treble">Treble</button>
+      <button data-v="treble8">Tenor</button>
+      <button data-v="bass">Bass</button>
+    </div>
+  </div>
+  <p class="hint" id="viewhint"></p>
+
+  <div class="row">
+    <label for="oct">Count any octave as a match</label>
+    <input type="checkbox" id="oct" class="sw" checked>
+  </div>
+  <p class="hint">Helpful when a voice lands an octave above or below the tone.</p>
+
+  <div class="row">
+    <label for="along">Play along while singing</label>
+    <input type="checkbox" id="along" class="sw">
+  </div>
+  <p class="hint">Keeps the tone sounding while you sing, so you can tune to it. 🎧 Use headphones: without them, the phone hears the tone and may count it as your voice.</p>
+
+  <div class="row">
+    <label for="helpsw">Helper hints</label>
+    <input type="checkbox" id="helpsw" class="sw" checked>
+  </div>
+  <p class="hint">When a singer is stuck: plays a slide from their voice to the note, offers “👂 Hear me” to compare, and plays the tone in their octave.</p>
+
+  <button id="start" class="go">Start</button>
+  <button id="battlebtn" class="ghost">⚔️ Battle · pass the phone</button>
+  <button id="newsinger" class="ghost">👥 New singer / switch singer</button>
+  <div id="err" role="alert"></div>
+  <ul class="tips">
+    <li>Turn the volume up. On iPhone, flip off silent mode.</li>
+    <li>Allow the microphone when asked.</li>
+    <li>Sing on “loo” or “ah” and hold the note steady.</li>
+    <li>Piano sound: Salamander Grand Piano by Alexander Holm (CC-BY 3.0). Strings sound: VS Chamber Orchestra Community Edition (public domain).</li>
+  </ul>
+</div>
+</section>
+
+<section id="find" class="screen">
+  <header>
+    <span class="stat"><b>Find my voice</b></span>
+    <span class="sp"></span>
+    <button id="fback">Back</button>
+  </header>
+  <div class="wrap">
+    <p class="lead" id="flead">Tap the button, then read this out loud in your normal talking voice:</p>
+    <p class="say">“Hello! I like to sing with my friends every day.”</p>
+    <button id="rec" class="go">Start talking</button>
+    <div class="meter"><i id="fbar"></i></div>
+    <p id="fstat" class="hint" role="status"></p>
+    <div id="fres" hidden>
+      <p class="hint">Your talking voice sits around</p>
+      <p id="fnote"></p>
+      <p class="hint">Level 1 starts on this note and stays close to it.</p>
+      <div class="two">
+        <button id="fagain">Try again</button>
+        <button id="fuse" class="go">Play Level 1</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="game" class="screen">
+  <header>
+    <span class="stat"><span id="lvlab">Level</span> <b id="lvl">1</b></span>
+    <span id="dots" aria-label="Progress to next level"></span>
+    <span class="stat">★ <b id="score">0</b></span>
+    <span class="stat" id="streakbox" hidden>🔥<b id="streak">0</b></span>
+    <span class="stat" id="timer" hidden>⏱ <b id="tleft">20</b></span>
+    <span class="sp"></span>
+    <button id="quit">Settings</button>
+  </header>
+  <div id="stage">
+    <canvas id="cv"></canvas>
+    <div id="msg"></div>
+    <div id="sub"></div>
+    <div id="pop" aria-hidden="true"></div>
+    <button id="hearbtn" title="Hear what you sang, then the note">👂 Hear me</button>
+    <button id="alongbtn" aria-pressed="false" title="Keep the tone playing while you sing (use headphones)">🎧 Play along</button>
+  </div>
+  <footer>
+    <button id="replay" class="go">Hear it again</button>
+    <button id="skip">New note</button>
+  </footer>
+</section>
+
+<section id="locker" class="screen page">
+  <header>
+    <span class="stat"><b>🎒 My Locker</b></span>
+    <span class="sp"></span>
+    <button id="lback">Back</button>
+  </header>
+  <div class="wrap">
+    <label for="lname">Name</label>
+    <input type="text" id="lname" maxlength="16" placeholder="Your name or nickname" autocomplete="off">
+
+    <label>Rank</label>
+    <div class="rankcard">
+      <span class="big" id="lrankicon">🥉</span>
+      <b id="lrank">Bronze</b>
+      <div class="bar"><i id="lbar"></i></div>
+      <small id="lnext"></small>
+    </div>
+
+    <label>Personal bests</label>
+    <div class="stats" id="lstats"></div>
+
+    <p class="hint" id="lockhint" role="status"></p>
+    <label>Title</label>
+    <div class="pick" data-type="title" id="ptitle"></div>
+    <label>Voice dot</label>
+    <div class="pick emoji" data-type="dot" id="pdots"></div>
+    <label>Trail</label>
+    <div class="pick" data-type="trail" id="ptrail"></div>
+    <label>Win effect</label>
+    <div class="pick" data-type="effect" id="peffect"></div>
+    <label>Theme</label>
+    <div class="pick" data-type="theme" id="ptheme"></div>
+    <p class="hint">Tap a locked theme to preview it.</p>
+    <label for="lcolor">My color</label>
+    <div class="colorrow">
+      <input type="color" id="lcolor" value="#ff6b4a">
+      <button id="lcolorreset">Theme color</button>
+    </div>
+    <p class="hint">Colors your trail and buttons. Try your school colors!</p>
+
+    <label>Achievements <span id="lachn" class="hint"></span></label>
+    <ul class="achs" id="lachs"></ul>
+
+    <button id="lreset" class="small">Reset my progress on this device</button>
+  </div>
+</section>
+
+<section id="battle" class="screen page">
+  <header>
+    <span class="stat"><b>⚔️ Battle</b></span>
+    <span class="sp"></span>
+    <button id="bback">Back</button>
+  </header>
+  <div class="wrap">
+    <p class="lead">Pass one phone around. Everyone sings the same melodies, and the most points wins.</p>
+    <label>Score by</label>
+    <div class="seg two" id="bmode">
+      <button data-v="players">Players</button>
+      <button data-v="sections">Sections</button>
+    </div>
+    <p class="hint" id="bmodehint"></p>
+    <label>Who’s playing?</label>
+    <div id="bplayers"></div>
+    <button id="badd" class="ghost">+ Add player</button>
+    <label>Rounds</label>
+    <div class="seg" id="brounds">
+      <button data-v="3">3</button>
+      <button data-v="5">5</button>
+      <button data-v="10">10</button>
+    </div>
+    <p class="hint">Uses your Level, Voice, Tuning and Sound settings. 20 seconds per turn. Tip: pick High, Middle or Low voice and keep “Count any octave” on, so it’s fair for every voice.</p>
+    <button id="bstart" class="go" style="width:100%;margin-top:22px;min-height:58px;font-size:20px">Start battle</button>
+    <div id="berr" class="hint" role="alert"></div>
+  </div>
+</section>
+
+<section id="pass" class="screen page">
+  <div class="wrap center">
+    <p class="hint" id="pround">Round 1 of 3</p>
+    <p class="lead" style="margin:0">Pass the phone to</p>
+    <p class="who" id="pwho">Player 1</p>
+    <p class="hint" id="psec"></p>
+    <button id="pready" class="go" style="min-height:64px;font-size:22px;margin-top:18px">I’m ready!</button>
+    <ul class="standings" id="pstand"></ul>
+    <button id="pend" class="small">End battle</button>
+  </div>
+</section>
+
+<section id="results" class="screen page">
+  <div class="wrap center">
+    <p style="font-size:64px;margin:0">🏆</p>
+    <p class="who" id="rwho">Winner!</p>
+    <div id="rstand"></div>
+    <div class="two">
+      <button id="rdone">Done</button>
+      <button id="ragain" class="go">Rematch</button>
+    </div>
+  </div>
+</section>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const NAMES = ['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
+const RANGES = { high:[57,74], mid:[50,64], low:[43,60] }; // A3–D5, D3–E4, G2–C4
+const isSlide = () => opts.lv === 'slide'; // the Slides mini-game instead of a numbered level
+const isWarm = () => opts.lv === 'warm';   // Follow me warm-up
+const HINT = {
+  75:'Within 75 cents, and any octave counts. For singers still finding the note.',
+  50:'Within 50 cents (half a semitone) of the note. Good place to start.',
+  35:'Within 35 cents of the note.',
+  25:'Within 25 cents of the note. For confident singers.'
+};
+const SOUND_HINT = {
+  sine: 'A pure tone. Clear for high voices, but low notes are hard to hear on phone speakers.',
+  strings: 'Real cello and violin recordings that hold each note steady. Easy to hear on low notes. Recommended.',
+  piano: 'A real grand piano recording. Easy to hear on low notes.'
+};
+const VIB = 350; // ms of singing averaged together, so vibrato is judged by its center
+const HOLD = 0.9;          // seconds the singer must stay on pitch
+const VIEW = 7;            // semitones shown above and below the line
+const midiHz = m => 440 * 2 ** ((m - 69) / 12);
+const NAMES_S = ['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
+const NAMES_F = ['C','D♭','D','E♭','E','F','G♭','G','A♭','A','B♭','B'];
+let SP = NAMES; // spelling follows the key once one is chosen
+const noteName = m => SP[m % 12] + (Math.floor(m / 12) - 1);
+
+let center = null; // student's measured talking note (MIDI number)
+try { const c = +localStorage.getItem('pm-center'); if (c >= 36 && c <= 80) center = c; } catch {}
+let opts = { voice: center ? 'me' : 'high', level:'50', jump:'5', lv:'1', sound:'strings', along:false, theme:'classic', view:'lines', clef:'auto', help:true };
+try { Object.assign(opts, JSON.parse(localStorage.getItem('pm-opts') || '{}')); } catch {}
+if (opts.voice === 'me' && !center) opts.voice = 'high';
+if (!['sine', 'strings', 'piano'].includes(opts.sound)) opts.sound = 'strings'; // "warm" from the older version becomes strings
+if (!HINT[opts.level]) opts.level = { '30': '35', '15': '25' }[opts.level] || '50'; // settings saved by the older version
+function setCenter(c) {
+  center = c;
+  if (c) RANGES.me = [c - 5, c + 7]; // the talking note is do: from sol below up to sol above
+  $('mesub').textContent = c ? noteName(c) : 'Not found yet';
+  $('findbtn').textContent = c ? 'Measure my voice again' : 'Find my voice';
+}
+try { const o = localStorage.getItem('pm-oct'); if (o !== null) $('oct').checked = o === '1'; } catch {}
+
+/* ---------- the player's profile: points, ranks, achievements and what they've unlocked ----------
+   Kept only on this device (localStorage). Nothing is sent anywhere. */
+const PROFILE0 = { name: '', title: 'Rookie', dot: '●', trail: 'plain', effect: 'flash', color: '', xp: 0, ach: {}, days: [], ema: null,
+  best: { session: 0, streak: 0, melody: 0, slide: 0, cents: null }, tot: { melodies: 0, notes: 0, slides3: 0, strict: 0, warm: 0, heard: 0 } };
+const freshProfile = () => JSON.parse(JSON.stringify(PROFILE0));
+let profile = freshProfile();
+try {
+  const sv = JSON.parse(localStorage.getItem('pm-profile') || 'null');
+  if (sv) profile = { ...profile, ...sv, best: { ...profile.best, ...sv.best }, tot: { ...profile.tot, ...sv.tot }, ach: { ...sv.ach }, days: [...(sv.days || [])] };
+} catch {}
+function saveProfile() { try { localStorage.setItem('pm-profile', JSON.stringify(profile)); } catch {} }
+const RANKS = [
+  { name: 'Bronze', xp: 0, icon: '🥉' }, { name: 'Silver', xp: 5000, icon: '🥈' }, { name: 'Gold', xp: 20000, icon: '🥇' },
+  { name: 'Platinum', xp: 50000, icon: '💠' }, { name: 'Diamond', xp: 100000, icon: '💎' }
+];
+const rankOf = xp => RANKS.reduce((r, k) => (xp >= k.xp ? k : r), RANKS[0]);
+const ACHS = [
+  { id: 'first', icon: '🎵', name: 'First Note', desc: 'Match your first note.' },
+  { id: 'streak5', icon: '🔥', name: 'On a Roll', desc: 'Get a streak of 5.' },
+  { id: 'streak10', icon: '⚡', name: 'Unstoppable', desc: 'Get a streak of 10.' },
+  { id: 'bullseye', icon: '🎯', name: 'Bullseye', desc: 'Hold a note within 5 cents.' },
+  { id: 'sniper', icon: '🔭', name: 'Pitch Sniper', desc: 'Sing 10 notes in a row within 10 cents.' },
+  { id: 'quick', icon: '⏱️', name: 'Quick Draw', desc: 'Lock onto a note in under half a second.' },
+  { id: 'lv3', icon: '🚀', name: 'Climber', desc: 'Reach Level 3.' },
+  { id: 'lv5', icon: '🏔️', name: 'Top of the Ladder', desc: 'Finish a Level 5 melody.' },
+  { id: 'strict', icon: '💀', name: 'No Mercy', desc: 'Finish 5 melodies on Strict.' },
+  { id: 'slide3', icon: '✨', name: 'Smooth Operator', desc: 'Get 3 stars on a slide.' },
+  { id: 'slide5', icon: '🎢', name: 'Roller Coaster Pro', desc: 'Get 3 stars on 5 slides.' },
+  { id: 'voice', icon: '🎧', name: 'Found My Voice', desc: 'Use Find my voice.' },
+  { id: 'days3', icon: '📅', name: 'Regular', desc: 'Practice on 3 different days.' },
+  { id: 'days7', icon: '🦄', name: 'Dedicated', desc: 'Practice on 7 different days.' },
+  { id: 'm50', icon: '🏃', name: 'Marathon', desc: 'Finish 50 melodies.' },
+  { id: 'm200', icon: '🐉', name: 'Iron Lungs', desc: 'Finish 200 melodies.' },
+  { id: 'glowup', icon: '📈', name: 'Glow Up', desc: 'Sing more accurately than your usual (improvement bonus).' },
+  { id: 'warm5', icon: '🌱', name: 'Warmed Up', desc: 'Match 5 notes in the Follow me warm-up.' },
+  { id: 'closer', icon: '🌈', name: 'Getting Closer', desc: 'Hold a note within 20 cents.' },
+  { id: 'helped', icon: '👂', name: 'Good Listener', desc: 'Use 👂 Hear me 5 times.' },
+  { id: 'persist', icon: '💪', name: 'Hard Worker', desc: 'Sing for 5 minutes in one session.' }
+];
+// Everything a player can customize. [id, label, requirement]; no requirement = free from the start.
+const ITEMS = {
+  theme: [['classic', '🌙 Classic'], ['light', '☀️ Bright'], ['neon', '🌆 Neon', { rank: 'Silver' }], ['galaxy', '🌌 Galaxy', { rank: 'Gold' }],
+    ['lofi', '☕ Lo-fi', { ach: 'days3' }], ['arcade', '👾 Arcade', { ach: 'streak10' }], ['street', '🎨 Street', { ach: 'lv5' }]],
+  dot: [['●'], ['🎵'], ['⭐'], ['😎'], ['🐸'], ['🎤'], ['🔥', { ach: 'streak5' }], ['🎯', { ach: 'bullseye' }], ['⚡', { ach: 'quick' }],
+    ['🚀', { ach: 'lv3' }], ['💀', { ach: 'strict' }], ['🎢', { ach: 'slide5' }], ['🎧', { ach: 'voice' }], ['🦄', { ach: 'days7' }],
+    ['🐉', { ach: 'm200' }], ['🌟', { ach: 'glowup' }], ['🌱', { ach: 'warm5' }], ['🌈', { ach: 'closer' }], ['👂', { ach: 'helped' }], ['💪', { ach: 'persist' }], ['💠', { rank: 'Platinum' }], ['👑', { rank: 'Diamond' }]],
+  trail: [['plain', 'Plain'], ['neon', 'Neon glow', { ach: 'sniper' }], ['fire', 'Fire', { ach: 'streak5' }], ['sparkle', 'Sparkle', { ach: 'slide3' }], ['rainbow', 'Rainbow', { rank: 'Gold' }]],
+  effect: [['flash', 'Green flash'], ['confetti', 'Confetti'], ['fireworks', 'Fireworks', { ach: 'glowup' }], ['shake', 'Screen shake', { ach: 'quick' }], ['emoji', 'Emoji rain', { ach: 'm50' }]],
+  title: [['Rookie'], ['Singer', { ach: 'first' }], ['Climber', { ach: 'lv3' }], ['Quick Draw', { ach: 'quick' }], ['Pitch Sniper', { ach: 'sniper' }],
+    ['Streak Machine', { ach: 'streak10' }], ['Melody Master', { ach: 'lv5' }], ['Strict Survivor', { ach: 'strict' }], ['Slide Master', { ach: 'slide5' }],
+    ['Glow Up', { ach: 'glowup' }], ['Rising Star', { ach: 'closer' }], ['Hard Worker', { ach: 'persist' }], ['Dedicated', { ach: 'days7' }], ['Iron Lungs', { ach: 'm200' }], ['Section Leader', { rank: 'Gold' }], ['Legend', { rank: 'Diamond' }]]
+};
+const PROFILE_KEY = { theme: null, dot: 'dot', trail: 'trail', effect: 'effect', title: 'title' };
+const reqOf = it => it.find(x => x && typeof x === 'object') || null;
+const labelOf = it => (typeof it[1] === 'string' ? it[1] : it[0]);
+const reqMet = r => !r || (r.ach ? !!profile.ach[r.ach] : profile.xp >= RANKS.find(k => k.name === r.rank).xp);
+const reqText = r => { if (r.rank) return `reach ${r.rank} rank`; const a = ACHS.find(x => x.id === r.ach); return `earn “${a.name}”: ${a.desc}`; };
+const unlocked = (type, id) => { const it = ITEMS[type].find(x => x[0] === id); return !!it && reqMet(reqOf(it)); };
+function checkEquipped() { // after a reset, or a stale save, fall back to free choices
+  for (const t of ['dot', 'trail', 'effect', 'title']) if (!unlocked(t, profile[t])) profile[t] = ITEMS[t][0][0];
+  if (!unlocked('theme', opts.theme)) opts.theme = 'classic';
+}
+checkEquipped();
+let previewTheme = null; // a locked theme being tried on in the Locker
+
+// Colors for the drawing canvas in each theme. (On the green "you got it" screen both use white.)
+const PALETTES = {
+  classic: { grid:'rgba(255,255,255,.07)', label:'rgba(255,255,255,.45)', band:'rgba(255,255,255,.13)', line:'#fff', lineDim:'rgba(255,255,255,.35)',
+    text:'#fff', textDim:'rgba(255,255,255,.5)', trail:'rgba(255,107,74,.75)', good:'#19b35a', bad:'#ff6b4a', path:'#fff', pathBand:'rgba(255,255,255,.12)',
+    playhead:'rgba(255,255,255,.25)', ball:'#fff', solf:null },
+  light: { grid:'rgba(60,40,140,.07)', label:'rgba(43,37,96,.5)', band:'rgba(108,76,240,.14)', line:'#6c4cf0', lineDim:'rgba(108,76,240,.35)',
+    text:'#2b2560', textDim:'rgba(43,37,96,.45)', trail:'rgba(255,94,58,.8)', good:'#1fae5b', bad:'#ff5e3a', path:'#6c4cf0', pathBand:'rgba(108,76,240,.14)',
+    playhead:'rgba(108,76,240,.3)', ball:'#6c4cf0',
+    // each scale step has its own color (do red, re orange, mi gold, fa teal, sol blue, la purple, ti magenta)
+    solf:['#e5383b', '#f77f00', '#d9a400', '#13a89e', '#2f80ed', '#6c4cf0', '#c2189b'] },
+  neon: { grid:'rgba(5,217,232,.08)', label:'rgba(201,167,255,.6)', band:'rgba(5,217,232,.14)', line:'#05d9e8', lineDim:'rgba(5,217,232,.35)',
+    text:'#f5e9ff', textDim:'rgba(245,233,255,.5)', trail:'#ff2a6d', good:'#05d9a0', bad:'#ff2a6d', path:'#05d9e8', pathBand:'rgba(5,217,232,.14)',
+    playhead:'rgba(5,217,232,.35)', ball:'#f5e9ff', glow:'rgba(5,217,232,.9)',
+    solf:['#ff2a6d', '#ff8f1f', '#ffe34d', '#05d9a0', '#05d9e8', '#8f6bff', '#ff4ecd'] },
+  galaxy: { grid:'rgba(196,181,253,.07)', label:'rgba(220,214,255,.55)', band:'rgba(167,139,250,.16)', line:'#e9e3ff', lineDim:'rgba(233,227,255,.35)',
+    text:'#f1eeff', textDim:'rgba(241,238,255,.5)', trail:'#f0abfc', good:'#34d399', bad:'#fb7185', path:'#e9e3ff', pathBand:'rgba(167,139,250,.16)',
+    playhead:'rgba(196,181,253,.3)', ball:'#fff', glow:'rgba(167,139,250,.85)',
+    solf:['#fb7185', '#fdba74', '#fde68a', '#6ee7b7', '#7dd3fc', '#a78bfa', '#f0abfc'] },
+  lofi: { grid:'rgba(255,244,234,.07)', label:'rgba(255,244,234,.55)', band:'rgba(255,236,224,.14)', line:'#fff4ea', lineDim:'rgba(255,244,234,.35)',
+    text:'#fff4ea', textDim:'rgba(255,244,234,.5)', trail:'#f6ad7b', good:'#8fd4a6', bad:'#f28b82', path:'#fff4ea', pathBand:'rgba(255,236,224,.14)',
+    playhead:'rgba(255,244,234,.3)', ball:'#fff4ea',
+    solf:['#f28b82', '#f6ad7b', '#f9d77e', '#9ed3a8', '#8ec5e8', '#b9a7e8', '#e8a7c8'] },
+  arcade: { grid:'rgba(41,173,255,.12)', label:'#8fd3ff', band:'rgba(255,236,39,.16)', line:'#fff', lineDim:'rgba(255,255,255,.35)',
+    text:'#fff', textDim:'rgba(255,255,255,.5)', trail:'#ff004d', good:'#00e436', bad:'#ff004d', path:'#29adff', pathBand:'rgba(41,173,255,.16)',
+    playhead:'rgba(255,236,39,.4)', ball:'#ffec27', pixel:true,
+    solf:['#ff004d', '#ffa300', '#ffec27', '#00e436', '#29adff', '#a98cff', '#ff77a8'] },
+  street: { grid:'rgba(255,255,255,.06)', label:'rgba(255,255,255,.55)', band:'rgba(255,230,0,.14)', line:'#fff', lineDim:'rgba(255,255,255,.35)',
+    text:'#fff', textDim:'rgba(255,255,255,.5)', trail:'#ffe600', good:'#39ff14', bad:'#ff2e88', path:'#ffe600', pathBand:'rgba(255,230,0,.14)',
+    playhead:'rgba(255,255,255,.3)', ball:'#fff', glow:'rgba(255,46,136,.6)',
+    solf:['#ff2e88', '#ff7a00', '#ffe600', '#39ff14', '#00e5ff', '#a35bff', '#ff4dd2'] }
+};
+const THEME_META = { light: '#fff3e2', neon: '#0b0221', galaxy: '#050816', lofi: '#2e2a4f', arcade: '#000000', street: '#2c2c31' };
+let P = PALETTES.classic;
+function applyTheme() {
+  if (!PALETTES[opts.theme] || !unlocked('theme', opts.theme)) opts.theme = 'classic';
+  const th = previewTheme || opts.theme;
+  P = { ...PALETTES[th] };
+  document.body.dataset.theme = th;
+  document.body.classList.toggle('custom', !!profile.color);
+  if (profile.color) { P.trail = profile.color; document.body.style.setProperty('--accent', profile.color); }
+  else document.body.style.removeProperty('--accent');
+  document.querySelector('meta[name=theme-color]').content = THEME_META[th] || '#1d1a2b';
+}
+function paintSeg() {
+  applyTheme();
+  document.querySelectorAll('.seg[data-k]').forEach(g => g.querySelectorAll('button').forEach(b =>
+    b.setAttribute('aria-pressed', String(b.dataset.v === opts[g.dataset.k]))));
+  $('lvlhint').textContent = HINT[opts.level];
+  $('soundhint').textContent = SOUND_HINT[opts.sound] + ' Tap to hear it.';
+  const n = +opts.lv;
+  paintProfileBar();
+  $('helpsw').checked = opts.help !== false;
+  $('clefbox').hidden = opts.view !== 'staff';
+  $('viewhint').textContent = opts.view === 'staff'
+    ? 'Notes appear on a staff with the key signature; your voice still moves between the lines and spaces. Auto picks treble or bass clef from the notes. Tenor = treble clef that sounds an octave lower.'
+    : 'Each note is a line; your voice moves above or below it.';
+  if (isWarm()) { $('lvhint').textContent = 'Warm-up: sing any comfy note and the game starts there. Then follow it up and down in small steps. Great when matching a played note is still hard.'; return; }
+  $('lvhint').textContent = isSlide() ? 'Explore your voice: trace mountains, waves and roller coasters by sliding smoothly up and down. Bigger “Jump” settings make bigger shapes.' : (n === 1 ? 'Level 1: one note at a time.' : `Level ${n}: hear ${n} notes, then sing them back in order.`) +
+    (n < 5 ? ' Finish 5 to move up a level.' : ' The top level.');
+}
+document.querySelectorAll('.seg[data-k]').forEach(g => g.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.v === 'me' && !center) { openFind(); return; }
+  opts[g.dataset.k] = b.dataset.v;
+  if (g.dataset.k === 'level' && b.dataset.v === '75') { $('oct').checked = true; try { localStorage.setItem('pm-oct', '1'); } catch {} } // Beginner: any octave counts
+  saveOpts(); paintSeg();
+  if (g.dataset.k === 'sound') previewSound();
+  if (g.dataset.k === 'voice' && isRecorded(opts.sound) && ac) ensureSamples().catch(() => {}); // fetch notes for the new range
+}));
+const loadFail = () => `The ${isSlide() && opts.sound !== 'sine' ? 'strings' : opts.sound} sound couldn’t load (connection problem?). Using a built-in tone instead.`;
+// Play a low-ish do-sol-do in the chosen voice range so the teacher can compare sounds.
+async function previewSound() {
+  try { await initCtx(); } catch { return; }
+  if (toneNode) try { toneNode.stop(); } catch {}
+  if (isRecorded(opts.sound)) {
+    const k = opts.sound;
+    $('soundhint').textContent = `Loading the ${k}…`;
+    try { await ensureSamples(); paintSeg(); } catch { $('soundhint').textContent = loadFail(); }
+    if (opts.sound !== k) return; // they picked something else while it loaded
+  }
+  const r = RANGES[opts.voice] || RANGES.high, m = r[0] + 2, t = ac.currentTime + 0.05;
+  toneNode = voice([m, m + 7, m].map((n, i) => ({ m: n, s: t + i * 0.55, e: t + i * 0.55 + 0.48 })));
+}
+function saveOpts() { try { localStorage.setItem('pm-opts', JSON.stringify(opts)); } catch {} }
+// Play along: one setting, shown as a switch on the settings page and a button during the game.
+function setAlong(on) {
+  opts.along = !!on; saveOpts();
+  $('along').checked = opts.along;
+  $('alongbtn').setAttribute('aria-pressed', String(opts.along));
+}
+setAlong(opts.along);
+$('along').addEventListener('change', () => setAlong($('along').checked));
+$('alongbtn').addEventListener('click', () => setAlong(!opts.along)); // the game loop starts or stops the tone
+$('helpsw').addEventListener('change', () => { opts.help = $('helpsw').checked; saveOpts(); });
+$('oct').addEventListener('change', () => { try { localStorage.setItem('pm-oct', $('oct').checked ? '1' : '0'); } catch {} });
+setCenter(center);
+paintSeg();
+
+/* ---------- audio ---------- */
+let ac, analyser, stream, buf, toneUntil = 0, toneNode = null;
+let ring = null, ringAt = 0, capOn = false; // recent mic audio, for Hear me
+
+async function initCtx() {
+  ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+  if (ac.state === 'suspended') await ac.resume();
+}
+async function initAudio() {
+  await initCtx();
+  if (!analyser) { // set up only once, and only mark it done when every step worked
+    const s = stream || await navigator.mediaDevices.getUserMedia({ audio:{ echoCancellation:false, noiseSuppression:false, autoGainControl:false } });
+    stream = s;
+    const src = ac.createMediaStreamSource(s), a = ac.createAnalyser();
+    a.fftSize = 2048;
+    src.connect(a);
+    buf = new Float32Array(a.fftSize);
+    // Keep the last 4 seconds of singing so "Hear me" can play it back.
+    ring = new Float32Array(Math.round(ac.sampleRate * 4)); ringAt = 0;
+    const proc = ac.createScriptProcessor(2048, 1, 1), mute = ac.createGain();
+    mute.gain.value = 0;
+    proc.onaudioprocess = e => {
+      if (!capOn) return;
+      const d = e.inputBuffer.getChannelData(0);
+      for (let i = 0; i < d.length; i++) { ring[ringAt] = d[i]; ringAt = (ringAt + 1) % ring.length; }
+    };
+    src.connect(proc); proc.connect(mute); mute.connect(ac.destination);
+    analyser = a;
+  }
+}
+
+/* Tone sounds. Phone speakers can barely play anything below ~200 Hz, so a pure sine
+   on a low note is nearly silent. Real instruments have overtones (2x, 3x, 4x… the note's
+   frequency) that the speaker can play, and the ear still hears the low note as the pitch.
+   "warm" is a built-in tone with overtones, used only if the recordings can't load. */
+const TIMBRES = {
+  sine:  null,
+  warm:  [0, 1, 0.8, 0.6, 0.45, 0.3, 0.2, 0.12, 0.08]
+};
+
+/* Recorded instruments. The files live in the sounds/ folder next to this page (see sounds/CREDITS.txt)
+   and load the first time they're used. Notes between recordings are the nearest recording played
+   slightly faster or slower.
+   Piano: Salamander Grand Piano by Alexander Holm (CC-BY 3.0), a recording every 3 semitones, A1–C6.
+   Strings: VSCO 2 Community Edition (CC0, public domain): cello section up to F5, solo violin above. */
+const SOUNDS = 'sounds/';
+const FILE_PC = ['C', 'Cs', 'D', 'Ds', 'E', 'F', 'Fs', 'G', 'Gs', 'A', 'As', 'B'];
+const fileName = m => FILE_PC[m % 12] + (Math.floor(m / 12) - 1);
+const nearest = (list, m) => list.reduce((a, b) => Math.abs(b - m) < Math.abs(a - m) ? b : a);
+const CELLO = [36, 40, 43, 47, 50, 53, 57, 60, 64, 67, 71, 74, 77]; // C2 E2 G2 B2 D3 F3 A3 C4 E4 G4 B4 D5 F5
+const VIOLIN = [79, 81, 84, 88];                                    // G5 A5 C6 E6
+const SETS = {
+  piano: {
+    name: 'piano',
+    pick: m => { const s = Math.max(33, Math.min(84, 3 * Math.round(m / 3))); return { id: 'p' + s, s, url: SOUNDS + 'piano/' + fileName(s) + '.mp3' }; },
+    offset: 0, attack: 0.005, release: 0.12, tune: false
+  },
+  strings: {
+    name: 'strings',
+    pick: m => {
+      if (m <= 77) { const s = nearest(CELLO, m); return { id: 'c' + s, s, url: SOUNDS + 'cello/' + fileName(s) + '.m4a' }; }
+      const s = nearest(VIOLIN, m); return { id: 'v' + s, s, url: SOUNDS + 'violin/' + fileName(s) + '.m4a' };
+    },
+    offset: 0.04, attack: 0.05, release: 0.15, tune: true // fade in and out smoothly; correct any tuning drift
+  }
+};
+
+// Measure where a recording actually sits, so an out-of-tune recording can be corrected.
+function centsOff(buf, s) {
+  const x = buf.getChannelData(0), sr = buf.sampleRate, want = midiHz(s), W = 2048;
+  const tMin = Math.floor(sr / (want * 1.2)), tMax = Math.ceil(sr / (want / 1.2)), out = [];
+  for (let t0 = 0.3; t0 < Math.min(1.6, buf.duration - 0.2); t0 += 0.1) {
+    const a = Math.floor(t0 * sr), d = new Float32Array(tMax + 2);
+    if (a + W + tMax + 2 > x.length) break;
+    for (let tau = 1; tau <= tMax + 1; tau++) { let q = 0; for (let i = 0; i < W; i++) { const v = x[a + i] - x[a + i + tau]; q += v * v; } d[tau] = q; }
+    let run = 0; for (let tau = 1; tau <= tMax + 1; tau++) { run += d[tau]; d[tau] = run ? d[tau] * tau / run : 1; }
+    let best = tMin; for (let tau = tMin; tau <= tMax; tau++) if (d[tau] < d[best]) best = tau;
+    if (d[best] > 0.3) continue;
+    const p = d[best - 1], q = d[best], r = d[best + 1], den = p + r - 2 * q;
+    out.push(1200 * Math.log2(sr / (best + (den ? (p - r) / (2 * den) : 0)) / want));
+  }
+  if (out.length < 3) return 0;
+  out.sort((a, b) => a - b);
+  const c = out[out.length >> 1];
+  return Math.abs(c) < 80 ? c : 0;
+}
+
+const loading = {}, ready = {}; // sample id -> Promise / {buf, dev}
+function loadSamples(set, notes) {
+  const picks = [...new Map(notes.map(m => set.pick(m)).map(p => [p.id, p])).values()];
+  return Promise.all(picks.map(p => loading[p.id] ||= fetch(p.url)
+    .then(r => { if (!r.ok) throw new Error(set.name + ' ' + r.status); return r.arrayBuffer(); })
+    .then(b => new Promise((ok, no) => ac.decodeAudioData(b, ok, no)))
+    .then(buf => { ready[p.id] = { buf, dev: set.tune ? centsOff(buf, p.s) : 0 }; })
+    .catch(e => { delete loading[p.id]; throw e; })));
+}
+// Every note the current voice range could use, so a whole level loads at once.
+const rangeNotes = () => { const [lo, hi] = RANGES[opts.voice] || RANGES.high; const a = []; for (let m = lo - 1; m <= hi + 1; m++) a.push(m); return a; };
+const isRecorded = k => !!SETS[k];
+function ensureSamples(timeout = 15000, kind = opts.sound) {
+  const set = SETS[kind]; if (!set) return Promise.resolve();
+  return Promise.race([loadSamples(set, rangeNotes()), new Promise((_, no) => setTimeout(() => no(new Error('timeout')), timeout))]);
+}
+function sampleVoice(set, notes) {
+  const out = ac.createGain(); out.gain.value = 0.9; out.connect(ac.destination);
+  const srcs = notes.map(({ m, s, e }) => {
+    const p = set.pick(m), { buf, dev } = ready[p.id];
+    const src = ac.createBufferSource(), g = ac.createGain();
+    src.buffer = buf;
+    src.playbackRate.value = 2 ** ((m - p.s) / 12 - dev / 1200);
+    g.gain.setValueAtTime(0, s);
+    g.gain.linearRampToValueAtTime(1, s + set.attack);
+    g.gain.setValueAtTime(1, e - set.release);
+    g.gain.linearRampToValueAtTime(0, e);
+    src.connect(g).connect(out);
+    src.start(s, set.offset); src.stop(e + 0.05);
+    return src;
+  });
+  return { stop() { srcs.forEach(x => { try { x.stop(); } catch {} }); } };
+}
+const waves = {};
+function wave(kind) {
+  if (!TIMBRES[kind]) return null;
+  if (!waves[kind]) {
+    const re = new Float32Array(TIMBRES[kind]), im = new Float32Array(re.length);
+    waves[kind] = ac.createPeriodicWave(re, im);
+  }
+  return waves[kind];
+}
+// Schedule notes [{m, s, e}] (MIDI, start, end in AudioContext time) on one voice.
+function voice(notes) {
+  // A recorded instrument if its notes are loaded; otherwise the built-in tone stands in.
+  const set = SETS[opts.sound];
+  if (set && notes.every(n => ready[set.pick(n.m).id])) return sampleVoice(set, notes);
+  const kind = opts.sound === 'sine' ? 'sine' : 'warm', o = ac.createOscillator(), g = ac.createGain(), w = wave(kind);
+  if (w) o.setPeriodicWave(w); else o.type = 'sine';
+  const peak = kind === 'sine' ? 0.5 : 0.42;
+  g.gain.setValueAtTime(0, ac.currentTime);
+  for (const { m, s, e } of notes) {
+    o.frequency.setValueAtTime(midiHz(m), s);
+    g.gain.setValueAtTime(0, s);
+    g.gain.linearRampToValueAtTime(peak, s + 0.04);
+    g.gain.setValueAtTime(peak, e - 0.08);
+    g.gain.linearRampToValueAtTime(0, e);
+  }
+  o.connect(g).connect(ac.destination);
+  o.start(notes[0].s); o.stop(notes[notes.length - 1].e + 0.02);
+  return o;
+}
+
+/* ---------- Play along ----------
+   While the singer sings, keep the current note sounding softly (recorded strings are crossfaded into
+   one long note; the piano is struck again every couple of seconds). The microphone stays on, so this
+   is meant for headphones. */
+const ALONG_VOL = 0.55;
+let alongKey = null, alongNode = null;
+function syncAlong(key, start) { // key: what should be sounding now (null = nothing)
+  if (!opts.along || !ac) key = null;
+  if (key === alongKey) return;
+  if (alongNode) alongNode.stop();
+  alongNode = key == null ? null : start(); alongKey = key;
+}
+function fadeOut(out, extra) {
+  const t = ac.currentTime;
+  out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value, t); out.gain.linearRampToValueAtTime(0, t + 0.12);
+  setTimeout(() => { try { out.disconnect(); } catch {} if (extra) extra(); }, 250);
+}
+function sustainNote(m) {
+  const out = ac.createGain(), t = ac.currentTime;
+  out.gain.setValueAtTime(0, t); out.gain.linearRampToValueAtTime(ALONG_VOL, t + 0.12);
+  out.connect(ac.destination);
+  const set = SETS[opts.sound], p = set && set.pick(m), rec = p && ready[p.id];
+  if (rec) {
+    const rate = 2 ** ((m - p.s) / 12 - rec.dev / 1200), piano = set.name === 'piano';
+    const xf = piano ? 0.1 : 0.8; // overlap between one stroke of the note and the next
+    const len = piano ? 2.4 : Math.max(3, Math.min(8, (rec.buf.duration - set.offset) / rate - 1.5));
+    let timer = 0, srcs = [];
+    const strike = (at, first) => {
+      const src = ac.createBufferSource(), g = ac.createGain();
+      src.buffer = rec.buf; src.playbackRate.value = rate;
+      g.gain.setValueAtTime(0, at);
+      g.gain.linearRampToValueAtTime(1, at + (first || piano ? set.attack : xf));
+      g.gain.setValueAtTime(1, at + len); g.gain.linearRampToValueAtTime(0, at + len + xf);
+      src.connect(g).connect(out); src.start(at, set.offset); src.stop(at + len + xf + 0.05);
+      srcs = srcs.concat(src).slice(-3);
+      timer = setTimeout(() => strike(at + len), Math.max(0, (at + len - ac.currentTime - 0.5) * 1000));
+    };
+    strike(t, true);
+    return { stop() { clearTimeout(timer); fadeOut(out, () => srcs.forEach(x => { try { x.stop(); } catch {} })); } };
+  }
+  const o = ac.createOscillator(), g = ac.createGain(), w = opts.sound === 'sine' ? null : wave('warm');
+  if (w) o.setPeriodicWave(w); else o.type = 'sine';
+  o.frequency.value = midiHz(m); g.gain.value = w ? 0.42 : 0.5;
+  o.connect(g).connect(out); o.start(t);
+  return { stop() { fadeOut(out, () => { try { o.stop(); } catch {} }); } };
+}
+
+/* YIN pitch detection */
+function detect(thresh = 0.15) {
+  analyser.getFloatTimeDomainData(buf);
+  let rms = 0; for (let i = 0; i < buf.length; i++) rms += buf[i] * buf[i];
+  rms = Math.sqrt(rms / buf.length);
+  if (rms < 0.012) return null;
+  const sr = ac.sampleRate, W = 1024;
+  const tMin = Math.floor(sr / 1100), tMax = Math.min(Math.floor(sr / 65), buf.length - W - 1);
+  const d = new Float32Array(tMax + 2);
+  for (let tau = 1; tau <= tMax + 1; tau++) {
+    let s = 0; for (let i = 0; i < W; i++) { const x = buf[i] - buf[i + tau]; s += x * x; }
+    d[tau] = s;
+  }
+  let run = 0; d[0] = 1;
+  for (let tau = 1; tau <= tMax + 1; tau++) { run += d[tau]; d[tau] = run ? d[tau] * tau / run : 1; }
+  let tau = -1;
+  for (let t = tMin; t <= tMax; t++) {
+    if (d[t] < thresh) { while (t + 1 <= tMax && d[t + 1] < d[t]) t++; tau = t; break; }
+  }
+  if (tau < 0) return null;
+  const a = d[tau - 1], b = d[tau], c = d[tau + 1], den = a + c - 2 * b;
+  const shift = den ? (a - c) / (2 * den) : 0;
+  return sr / (tau + shift);
+}
+
+/* ---------- game state ---------- */
+const PER_LEVEL = 5;       // melodies to finish before moving up a level
+let seq = [], idx = 0, score = 0, lvDone = 0, held = 0, phase = 'idle', winAt = 0, winFor = 1600, last = 0, recent = [];
+let toneStart = 0, noteDur = 1.6, lastNote = null;
+const trail = []; // {x, m} points of the voice for this melody (m = MIDI, or null for silence)
+const lv = () => Math.max(1, Math.min(5, +opts.lv || 1));
+const holdFor = () => (seq.length > 1 ? 0.7 : HOLD);
+
+/* ---------- major-key melodies ---------- */
+// Every note comes from one major key. Melodies start on do, mi or sol, move mostly by step,
+// leap only between do-mi-sol, turn back after a big leap, and end on do (2 notes: any of do-mi-sol).
+const MAJ = [0, 2, 4, 5, 7, 9, 11], SOLF = ['do', 're', 'mi', 'fa', 'sol', 'la', 'ti'];
+const KEY_NAMES = ['C', 'D♭', 'D', 'E♭', 'E', 'F', 'G♭', 'G', 'A♭', 'A', 'B♭', 'B'];
+let key = null; // MIDI number of "do" for this level
+const rel = m => ((m - key) % 12 + 12) % 12;
+const degree = m => MAJ.indexOf(rel(m));       // 0 = do … 6 = ti, -1 = not in the key
+const solf = m => SOLF[degree(m)] || '';
+const isTriad = m => [0, 2, 4].includes(degree(m));
+const pickW = items => { // items: [value, weight]
+  let r = Math.random() * items.reduce((a, [, w]) => a + w, 0);
+  for (const [v, w] of items) if ((r -= w) <= 0) return v;
+  return items[items.length - 1][0];
+};
+
+function pickKey() {
+  const [lo, hi] = RANGES[opts.voice];
+  if (opts.voice === 'me') key = center; // the talking note is do
+  else {
+    // do low enough that the melody can climb to sol or la, high enough for ti/la below
+    let c = []; for (let t = lo + 3; t <= hi - 9; t++) if (t % 12 !== 6) c.push(t);
+    if (!c.length) for (let t = lo; t <= hi - 7; t++) c.push(t);
+    key = c[Math.floor(Math.random() * c.length)];
+  }
+  SP = [1, 3, 5, 6, 8, 10].includes(key % 12) ? NAMES_F : NAMES_S;
+}
+
+function scaleIn(lo, hi) { const s = []; for (let m = lo; m <= hi; m++) if (degree(m) >= 0) s.push(m); return s; }
+const maxStep = () => ({ '2': 1, '5': 2, '12': 4 })[opts.jump] || 2; // in scale steps
+
+function nextFrom(S, i, dir = 0) { // pick the next scale index from index i; dir = last direction moved
+  const mx = maxStep(), opts2 = [];
+  for (let k = -mx; k <= mx; k++) {
+    const j = i + k; if (!k || j < 0 || j >= S.length) continue;
+    if (Math.abs(k) > 2 && !(isTriad(S[i]) && isTriad(S[j]))) continue; // big leaps only within do-mi-sol
+    let w = Math.abs(k) === 1 ? 6 : Math.abs(k) === 2 ? 2 : 1;
+    if (dir && Math.sign(k) === dir && Math.abs(k) === 1) w *= 2; // scale runs keep going
+    opts2.push([j, w]);
+  }
+  return opts2.length ? pickW(opts2) : i;
+}
+
+function makeSeq() {
+  const [lo, hi] = RANGES[opts.voice], n = lv();
+  if (key == null) pickKey();
+  const S = scaleIn(lo, hi), at = m => S.indexOf(m);
+  if (n === 1) { // single notes: start on do, then wander by step or small leap within the key
+    if (lastNote == null || at(lastNote) < 0) return [key];
+    return [S[nextFrom(S, at(lastNote))]];
+  }
+  // start anywhere from sol below to sol above, most often on do, mi or sol
+  const starts = S.filter(m => m >= key - 5 && m <= key + 7).map(m => [m, m === key ? 4 : isTriad(m) ? 2 : 1]);
+  for (let tries = 0; tries < 400; tries++) {
+    const idxs = [at(pickW(starts))];
+    while (idxs.length < n) {
+      const k = idxs.length, dir = k > 1 ? Math.sign(idxs[k - 1] - idxs[k - 2]) : 0;
+      idxs.push(nextFrom(S, idxs[k - 1], dir));
+    }
+    const s = idxs.map(i => S[i]);
+    const end = s[n - 1];
+    if (n >= 3 && degree(end) !== 0) continue;                               // finish at home on do
+    let returns = 0; for (let i = 2; i < n; i++) if (s[i] === s[i - 2]) returns++;
+    if (returns > 1) continue;                                               // no do-ti-do-ti wobbling
+    if (Math.max(...s) - Math.min(...s) > (opts.jump === '12' ? 12 : 9)) continue; // keep it singable
+    let ok = true;
+    for (let i = 2; i < n && ok; i++) { // after a leap of a 4th or more, step back the other way
+      const a = idxs[i - 1] - idxs[i - 2], b = idxs[i] - idxs[i - 1];
+      if (Math.abs(a) >= 3 && (Math.sign(b) === Math.sign(a) || Math.abs(b) > 2)) ok = false;
+    }
+    if (ok) return s;
+  }
+  // fallback: walk down the scale to do
+  const s = [], top = Math.min(at(key) + n - 1, S.length - 1);
+  for (let i = 0; i < n; i++) s.push(S[Math.max(0, top - i)]);
+  return s;
+}
+
+function playSeq() {
+  if (toneNode) try { toneNode.stop(); } catch {}
+  const n = seq.length;
+  noteDur = n === 1 ? 1.6 : 0.85;
+  const gap = 0.12, t0 = ac.currentTime + 0.05;
+  const total = n * (noteDur + gap);
+  toneNode = voice(seq.map((m, i) => ({ m: m + 12 * voiceOct, s: t0 + i * (noteDur + gap), e: t0 + i * (noteDur + gap) + noteDur })));
+  toneStart = performance.now() + 50;
+  toneUntil = toneStart + total * 1000 + 250; // ignore mic while the tones (and their echo) play
+  phase = 'tone'; held = 0;
+  $('msg').textContent = 'Listen…';
+  $('sub').textContent = isWarm() && !battle ? 'Your note: ' + noteLabel(seq[0]) : `Key of ${KEY_NAMES[key % 12]} major · ` + (n === 1 ? noteLabel(seq[0]) : n + ' notes');
+}
+
+const noteLabel = m => `${noteName(m)} (${solf(m)})`;
+function newMelody(fixed) {
+  seq = fixed || makeSeq(); lastNote = seq[seq.length - 1];
+  melNotes = []; resetHelp(); if (ring) ring.fill(0);
+  idx = 0; held = 0; trail.length = 0; recent = [];
+  document.body.classList.remove('win');
+  $('skip').textContent = seq.length === 1 ? 'New note' : 'New melody';
+  updStats();
+  playSeq();
+}
+
+const micError = () => window.isSecureContext
+  ? 'The microphone is blocked. Allow it in your browser settings, then try again.'
+  : 'This page needs a secure (https) link for the microphone to work.';
+function show(id) { document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id)); }
+
+/* ---------- find my voice ---------- */
+const TALK = 5; // seconds of talking to measure
+let recording = false;
+let firstRun = false; // the very first visit: name, then Find my voice, before the settings
+function openFind() {
+  $('flead').textContent = firstRun && profile.name ? `Hi, ${profile.name}! Tap the button, then read this out loud in your normal talking voice:` : 'Tap the button, then read this out loud in your normal talking voice:';
+  $('fres').hidden = true; $('rec').hidden = false; $('rec').disabled = false;
+  $('fbar').style.width = '0'; $('fstat').textContent = '';
+  show('find');
+}
+$('findbtn').addEventListener('click', openFind);
+$('fback').addEventListener('click', () => { recording = false; if (firstRun) { $('wname').value = profile.name; $('wgo').disabled = !profile.name; show('welcome'); } else show('setup'); });
+$('fagain').addEventListener('click', openFind);
+$('fuse').addEventListener('click', () => { firstRun = false; opts.voice = 'me'; opts.lv = '1'; saveOpts(); paintSeg(); startGame(); });
+
+$('rec').addEventListener('click', async () => {
+  try { await initAudio(); } catch { $('fstat').textContent = micError(); return; }
+  $('rec').disabled = true; $('rec').textContent = 'Listening…';
+  const notes = [], t0 = performance.now();
+  recording = true;
+  const tick = now => {
+    if (!recording) return;
+    const el = (now - t0) / 1000;
+    $('fbar').style.width = Math.min(100, el / TALK * 100) + '%';
+    const hz = detect(0.25); // speech is less steady than singing, so accept rougher frames
+    if (hz && hz > 65 && hz < 600) notes.push(69 + 12 * Math.log2(hz / 440));
+    $('fstat').textContent = hz ? 'Keep reading…' : 'Read the sentence out loud…';
+    if (el < TALK) { requestAnimationFrame(tick); return; }
+    recording = false; $('rec').textContent = 'Start talking'; $('rec').disabled = false;
+    finishFind(notes);
+  };
+  requestAnimationFrame(tick);
+});
+
+function median(a) { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; }
+function finishFind(notes) {
+  if (notes.length < 20) {
+    $('fstat').textContent = 'I couldn’t hear enough. Hold the phone closer and read a little louder, then tap Start talking again.';
+    return;
+  }
+  // Drop stray readings (squeaks, octave slips) more than 7 semitones from the middle, then take the middle again.
+  const m0 = median(notes), kept = notes.filter(n => Math.abs(n - m0) <= 7);
+  const c = Math.max(40, Math.min(76, Math.round(median(kept.length >= 10 ? kept : notes))));
+  try { localStorage.setItem('pm-center', c); } catch {}
+  setCenter(c);
+  earn('voice');
+  $('fnote').textContent = noteName(c);
+  $('fstat').textContent = '';
+  $('rec').hidden = true; $('fres').hidden = false;
+}
+
+$('start').addEventListener('click', () => startGame());
+// Microphone and sounds, shared by a normal game and a battle. Returns false if the mic is blocked.
+async function prepare(btn, errEl) {
+  errEl.textContent = '';
+  try { await initAudio(); }
+  catch (e) { errEl.textContent = micError(); return false; }
+  // Slides always glide on strings (a piano can't slide), unless Pure is chosen.
+  const need = isSlide() ? (opts.sound === 'sine' ? null : 'strings') : (isRecorded(opts.sound) ? opts.sound : null);
+  if (need) {
+    const label = btn.textContent;
+    btn.textContent = `Loading the ${need}…`;
+    try { await ensureSamples(15000, need); } catch { errEl.textContent = loadFail(); }
+    btn.textContent = label;
+  }
+  if (!loopOn) { loopOn = true; requestAnimationFrame(loop); }
+  return true;
+}
+async function startGame() {
+  battle = null;
+  if (!(await prepare($('start'), $('err')))) { show('setup'); return; }
+  show('game');
+  lastNote = null; key = null; score = 0; lvDone = 0; slide = null; lastStars = 0;
+  sessionStart();
+  voiceOct = 0; wu = { home: null, target: null, prev: null, wins: 0, since: 0, told: false };
+  if (opts.view === 'staff' && document.fonts) document.fonts.load('40px "Noto Music"', '𝄞𝄢♯♭♮').catch(() => {});
+  octVotes = []; resize(); nextRound();
+}
+// What comes next after a melody, slide or warm-up note.
+function nextRound() { if (battle) battleNext(); else if (isSlide()) newSlide(); else if (isWarm()) newWarm(); else newMelody(); }
+$('quit').addEventListener('click', () => {
+  if (battle) { if (confirm('End the battle now?')) battleResults(); return; }
+  phase = 'idle'; document.body.classList.remove('win');
+  if (toneNode) try { toneNode.stop(); } catch {}
+  syncAlong(null);
+  paintSeg(); show('setup');
+});
+$('replay').addEventListener('click', () => { if (isSlide()) playSlide(); else if (phase !== 'win') playSeq(); });
+$('skip').addEventListener('click', () => {
+  if (battle) { if (phase !== 'win') battleTurnEnd(turnPoints(), 'You passed'); return; }
+  skipped();
+  if (isWarm()) wu.target = null; // a new comfy starting note
+  nextRound();
+});
+function updStats() {
+  $('lvlab').textContent = battle ? battle.players[battle.turn].name : isSlide() || isWarm() ? '' : 'Level';
+  $('lvl').textContent = battle ? `R${battle.round + 1}/${battle.rounds}` : isSlide() ? 'Slides' : isWarm() ? 'Warm-up' : lv();
+  $('hearbtn').hidden = isSlide() || !!battle;
+  $('score').textContent = (battle ? battle.players[battle.turn].total : sess ? sess.score : 0).toLocaleString();
+  const st = !battle && sess ? sess.streak : 0;
+  $('streakbox').hidden = st < 2; $('streak').textContent = st;
+  $('dots').hidden = !!battle;
+  $('timer').hidden = !battle || isSlide();
+  $('quit').textContent = battle ? 'End' : 'Settings';
+  // Levels: progress toward the next level. Slides: stars from the last path.
+  const n = isSlide() ? 3 : PER_LEVEL, on = isSlide() ? lastStars : lvDone;
+  $('dots').innerHTML = Array.from({ length: n }, (_, i) => `<i class="${i < on ? 'on' : ''}"></i>`).join('');
+}
+
+/* ---------- drawing ---------- */
+const cv = $('cv'), cx = cv.getContext('2d');
+let W = 0, H = 0, dpr = 1;
+function resize() {
+  dpr = Math.min(devicePixelRatio || 1, 2);
+  W = cv.clientWidth; H = cv.clientHeight;
+  cv.width = W * dpr; cv.height = H * dpr;
+}
+const ro = new ResizeObserver(resize); ro.observe(cv);
+
+// Vertical scale: centred on the middle of the melody, with room above and below.
+let vMid = 60, vSpan = VIEW;
+function frame() {
+  const lo = Math.min(...seq), hi = Math.max(...seq);
+  vMid = (lo + hi) / 2; vSpan = Math.max(VIEW, (hi - lo) / 2 + 3);
+}
+const yOf = m => staffOn ? sY(staffPos(m) - ST.bottom) : H / 2 - (m - vMid) * (H / 2 - 70) / vSpan;
+// Horizontal layout: one segment per note, joined by short slopes.
+const L = 46, R = 30;
+function seg(i) {
+  const L0 = staffOn ? ST.left : L; // room for the clef and key signature
+  const w = (W - L0 - R) / seq.length, g = seq.length > 1 ? Math.min(18, w * 0.12) : 0;
+  return { a: L0 + i * w + g, b: L0 + (i + 1) * w - g };
+}
+
+function draw(curM) {
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cx.clearRect(0, 0, W, H);
+  if (!seq.length) return;
+  frame();
+  staffOn = opts.view === 'staff' && key != null;
+  if (staffOn) staffLayout();
+  const tol = +opts.level / 100, win = phase === 'win', n = seq.length;
+  const playing = phase === 'tone' ? Math.floor((performance.now() - toneStart) / ((noteDur + 0.12) * 1000)) : -1;
+
+  // semitone guide lines
+  cx.lineWidth = 1;
+  if (!staffOn) {
+    cx.strokeStyle = win ? 'rgba(255,255,255,.18)' : P.grid;
+    for (let m = Math.ceil(vMid - vSpan - 2); m <= vMid + vSpan + 2; m++) {
+      const y = yOf(m); cx.beginPath(); cx.moveTo(0, y); cx.lineTo(W, y); cx.stroke();
+    }
+    cx.font = '700 13px Nunito,system-ui,sans-serif';
+    cx.fillStyle = win ? 'rgba(255,255,255,.6)' : P.label; cx.textBaseline = 'top';
+    cx.fillText('higher ↑', 10, 64); cx.textBaseline = 'bottom'; cx.fillText('lower ↓', 10, H - 10);
+  }
+
+  // tolerance band around the note being sung
+  if (phase === 'listen' || win) {
+    const s = seg(win ? n - 1 : idx), x0 = win ? seg(0).a : s.a;
+    cx.fillStyle = win ? 'rgba(255,255,255,.22)' : P.band;
+    if (!win) cx.fillRect(x0 - 6, yOf(seq[idx] + tol), s.b - x0 + 12, yOf(seq[idx] - tol) - yOf(seq[idx] + tol));
+  }
+
+  // the melody line: flat for each note, sloping between notes (or notes on a staff)
+  cx.lineCap = P.pixel ? 'butt' : 'round'; cx.lineJoin = P.pixel ? 'miter' : 'round';
+  if (P.glow && !win) { cx.shadowColor = P.glow; cx.shadowBlur = 12; }
+  if (staffOn) drawStaff(win, playing);
+  else for (let i = 0; i < n; i++) {
+    const s = seg(i), y = yOf(seq[i]);
+    const done = win || i < idx, now = phase === 'listen' && i === idx, lit = i === playing;
+    const hue = P.solf ? P.solf[degree(seq[i])] : null, bright = now || lit || n === 1; // Bright theme: each note in its scale-step color
+    cx.globalAlpha = hue && !done && !bright ? 0.6 : 1;
+    cx.strokeStyle = done ? (win ? '#fff' : P.good) : hue || (bright ? P.line : P.lineDim);
+    cx.lineWidth = now || lit || n === 1 ? 6 : 4;
+    cx.beginPath(); cx.moveTo(s.a, y); cx.lineTo(s.b, y); cx.stroke();
+    if (i < n - 1) {
+      const t = seg(i + 1);
+      cx.lineWidth = 3; cx.strokeStyle = done ? (win ? '#fff' : P.good) : P.lineDim;
+      cx.beginPath(); cx.moveTo(s.b, y); cx.lineTo(t.a, yOf(seq[i + 1])); cx.stroke();
+    }
+    cx.fillStyle = win ? '#fff' : hue || (done || bright ? P.text : P.textDim);
+    cx.font = '800 15px Nunito,system-ui,sans-serif'; cx.textBaseline = 'bottom';
+    cx.fillText(noteName(seq[i]), s.a, y - 9);
+    cx.font = '700 13px Nunito,system-ui,sans-serif'; cx.textBaseline = 'top';
+    cx.fillText(solf(seq[i]), s.a, y + 9);
+    cx.globalAlpha = 1;
+  }
+  cx.shadowBlur = 0;
+
+  // the singer's path for this melody, in their chosen trail style
+  drawTrail(trail, win);
+
+  // the voice dot travels along the current note while it is held on pitch
+  if (curM != null && phase !== 'tone') {
+    const s = seg(win ? n - 1 : idx), x = win ? s.b : s.a + (s.b - s.a) * Math.min(1, held / holdFor());
+    const yRaw = yOf(curM), y = Math.max(22, Math.min(H - 22, yRaw));
+    const on = win || Math.abs(curM - seq[idx]) <= tol;
+    voiceDot(x, y, on ? P.good : P.bad, 16);
+    if (yRaw !== y) { // off-screen arrow
+      cx.fillStyle = '#fff'; cx.beginPath();
+      const d = yRaw < y ? -1 : 1; cx.moveTo(x - 8, y - d * 4); cx.lineTo(x + 8, y - d * 4); cx.lineTo(x, y + d * 6); cx.fill();
+    }
+  }
+  drawFx();
+}
+
+/* ---------- Slides: voice-exploration mini-game ----------
+   A smooth pathway (mountain, wave, roller coaster…) plays as a gliding tone while a ball rides it.
+   Then the singer traces it with their voice, sliding smoothly. Scored with 0–3 stars on how much of
+   the path they followed; it's for exploring, so it always moves on to a new shape. */
+let SLIDE_T = 4.5; // seconds to travel the path (7 on Beginner)
+const SHAPES = [ // keyframes [time 0–1, height 0–1]; smooth curves between them
+  { name: 'Slide up',       k: [[0, 0], [1, 1]] },
+  { name: 'Slide down',     k: [[0, 1], [1, 0]] },
+  { name: 'Mountain',       k: [[0, 0], [0.5, 1], [1, 0]] },
+  { name: 'Valley',         k: [[0, 1], [0.5, 0], [1, 1]] },
+  { name: 'Waves',          k: [[0, 0.15], [0.25, 0.85], [0.5, 0.15], [0.75, 0.85], [1, 0.15]] },
+  { name: 'Roller coaster', k: [[0, 0.1], [0.4, 1], [0.58, 0], [0.78, 0.55], [1, 0.2]] },
+  { name: 'Ski jump',       k: [[0, 1], [0.6, 0], [0.8, 0.4], [1, 0.4]] },
+  { name: 'Siren',          k: [[0, 0], [0.33, 1], [0.66, 0], [1, 1]] }
+];
+let slide = null, slideTrail = [], slideOn = 0, slideAll = 0, lastStars = 0, readyUntil = 0, traceStart = 0;
+const slideTol = () => (+opts.level * 1.6 + 20) / 100; // more forgiving than held notes: 1 semitone on Lenient
+function shapeAt(shape, t) {
+  const u = Math.max(0, Math.min(1, (t - 0.12) / 0.76)); // short flat start and end to find the pitch
+  const k = shape.k; let i = 0; while (i < k.length - 2 && u > k[i + 1][0]) i++;
+  const [t0, v0] = k[i], [t1, v1] = k[i + 1], f = Math.max(0, Math.min(1, (u - t0) / (t1 - t0)));
+  return v0 + (v1 - v0) * f * f * (3 - 2 * f);
+}
+const slideM = t => slide.base + shapeAt(slide.shape, t) * slide.span;
+const xOfT = t => L + t * (W - L - R);
+
+function makeSlide(prev) {
+  const [lo, hi] = RANGES[opts.voice], span = Math.min(opts.level === '75' ? 5 : 99, { '2': 4, '5': 7, '12': 10 }[opts.jump] || 7);
+  const home = opts.voice === 'me' ? center + 1 : (lo + hi) / 2;
+  const base = Math.max(lo, Math.min(Math.max(lo, hi - span), Math.round(home - span / 2 + Math.random() * 2 - 1)));
+  let shape; do shape = SHAPES[Math.floor(Math.random() * SHAPES.length)]; while (prev && shape === prev.shape);
+  return { shape, base, span };
+}
+function newSlide(fixed) {
+  slide = fixed || makeSlide(slide);
+  document.body.classList.remove('win');
+  $('skip').textContent = 'New shape';
+  updStats();
+  playSlide();
+}
+
+// One gliding tone that follows the path: strings recording (pitch-bent), or the built-in tone.
+function glideVoice(t0, D, from = 0, vol = 1) {
+  D *= 1 - from; // start part-way along the path (when Play along is switched on mid-slide)
+  const N = Math.max(2, Math.ceil(D * 60)), ms = Array.from({ length: N }, (_, i) => slideM(from + (1 - from) * i / (N - 1)));
+  const set = SETS.strings, mid = Math.round((Math.min(...ms) + Math.max(...ms)) / 2), p = set.pick(mid);
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0, t0);
+  const peak = (opts.sound === 'sine' ? 0.5 : 0.9) * vol;
+  g.gain.linearRampToValueAtTime(peak, t0 + 0.08);
+  g.gain.setValueAtTime(peak, t0 + Math.max(0.1, D - 0.2));
+  g.gain.linearRampToValueAtTime(0, t0 + D);
+  g.connect(ac.destination);
+  let node;
+  if (opts.sound !== 'sine' && ready[p.id]) {
+    const { buf, dev } = ready[p.id];
+    node = ac.createBufferSource(); node.buffer = buf;
+    node.playbackRate.setValueCurveAtTime(Float32Array.from(ms, m => 2 ** ((m - p.s) / 12 - dev / 1200)), t0, D);
+    node.connect(g); node.start(t0, set.offset);
+  } else {
+    node = ac.createOscillator();
+    const w = opts.sound === 'sine' ? null : wave('warm'); if (w) node.setPeriodicWave(w); else node.type = 'sine';
+    node.frequency.setValueCurveAtTime(Float32Array.from(ms, midiHz), t0, D);
+    node.connect(g); node.start(t0);
+  }
+  node.stop(t0 + D + 0.05);
+  return { stop() { fadeOut(g, () => { try { node.stop(); } catch {} }); } };
+}
+
+function playSlide() {
+  if (toneNode) try { toneNode.stop(); } catch {}
+  SLIDE_T = opts.level === '75' ? 7 : 4.5; // Beginner: slower, smaller shapes
+  toneNode = glideVoice(ac.currentTime + 0.05, SLIDE_T);
+  toneStart = performance.now() + 50;
+  toneUntil = toneStart + SLIDE_T * 1000 + 250;
+  readyUntil = toneUntil + 1300;
+  slideTrail = []; slideOn = 0; slideAll = 0; recent = [];
+  document.body.classList.remove('win');
+  phase = 'tone';
+  $('msg').textContent = 'Listen and watch…';
+  $('sub').textContent = slide.shape.name;
+}
+
+function slideTick(now) {
+  let curM = null;
+  if (phase === 'tone' && now > toneUntil) { phase = 'ready'; $('msg').textContent = 'Your turn! Get ready…'; }
+  if (phase === 'ready' && now > readyUntil - 450) $('msg').textContent = 'Go!';
+  if (phase === 'ready' && now > readyUntil) { phase = 'trace'; traceStart = now; recent = []; }
+  if (phase === 'trace') {
+    const t = Math.min(1, (now - traceStart) / (SLIDE_T * 1000)), target = slideM(t), tol = slideTol();
+    const hz = detect();
+    if (hz) {
+      effort(1 / 60);
+      let m = 69 + 12 * Math.log2(hz / 440);
+      if ($('oct').checked) m -= 12 * Math.round((m - target) / 12);
+      recent.push({ t: now, m });
+    }
+    recent = recent.filter(r => now - r.t <= 120); // short smoothing so the line can keep up with a slide
+    if (recent.length >= 2) curM = recent.reduce((a, r) => a + r.m, 0) / recent.length;
+    // Ears and voices react a moment late: being where the path was up to 0.3 s ago still counts.
+    const ok = curM != null && [0, 0.1, 0.2, 0.3].some(d => Math.abs(curM - slideM(Math.max(0, t - d / SLIDE_T))) <= tol);
+    if (t > 0.04) { slideAll++; if (ok) slideOn++; }
+    slideTrail.push({ x: xOfT(t), m: curM, ok });
+    $('msg').textContent = curM == null ? 'Sing and slide!' : ok ? 'On the path!' : curM > target ? 'Lower ↓' : 'Higher ↑';
+    if (t < 0.97) syncAlong('glide' + traceStart, () => glideVoice(ac.currentTime + 0.02, SLIDE_T, t, ALONG_VOL));
+    if (t >= 1) {
+      syncAlong(null);
+      const pct = slideAll ? Math.round(100 * slideOn / slideAll) : 0;
+      lastStars = pct >= 75 ? 3 : pct >= 50 ? 2 : pct >= 25 ? 1 : 0;
+      phase = 'win'; winAt = now; score++;
+      if (lastStars >= 2) document.body.classList.add('win');
+      $('msg').textContent = ['Nice exploring!', 'Good sliding!', 'Great sliding!', 'Amazing sliding!'][lastStars];
+      const r = slideDone(pct, lastStars);
+      $('sub').textContent = `${'★'.repeat(lastStars)}${'☆'.repeat(3 - lastStars)}  ${pct}% on the path · +${r.pts}` + (r.mult > 1 ? ` (🔥×${r.mult.toFixed(1)})` : '');
+      if (battle) battleTurnEnd(r.pts, null, lastStars >= 2);
+      else { winFx(lastStars >= 2); updStats(); }
+    }
+  } else if (phase === 'win' && now - winAt > 3200) battle ? battleNext() : newSlide();
+  if (phase !== 'trace') syncAlong(null);
+  drawSlide(curM, now);
+}
+
+function drawSlide(curM, now) {
+  staffOn = false;
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cx.clearRect(0, 0, W, H);
+  if (!slide) return;
+  vMid = slide.base + slide.span / 2; vSpan = Math.max(VIEW, slide.span / 2 + 3);
+  const win = phase === 'win', px = (H / 2 - 70) / vSpan, tol = slideTol();
+  cx.lineWidth = 1; cx.strokeStyle = win ? 'rgba(255,255,255,.18)' : P.grid;
+  for (let m = Math.ceil(vMid - vSpan - 2); m <= vMid + vSpan + 2; m++) { const y = yOf(m); cx.beginPath(); cx.moveTo(0, y); cx.lineTo(W, y); cx.stroke(); }
+  cx.font = '700 13px Nunito,system-ui,sans-serif'; cx.fillStyle = win ? 'rgba(255,255,255,.6)' : P.label;
+  cx.textBaseline = 'top'; cx.fillText('higher ↑', 10, 64); cx.textBaseline = 'bottom'; cx.fillText('lower ↓', 10, H - 10);
+
+  // the path, with a soft band showing how close counts
+  const path = () => { cx.beginPath(); for (let i = 0; i <= 200; i++) { const t = i / 200; i ? cx.lineTo(xOfT(t), yOf(slideM(t))) : cx.moveTo(xOfT(t), yOf(slideM(t))); } };
+  cx.lineCap = 'round'; cx.lineJoin = 'round';
+  path(); cx.strokeStyle = win ? 'rgba(255,255,255,.25)' : P.pathBand; cx.lineWidth = 2 * tol * px; cx.stroke();
+  if (P.glow && !win) { cx.shadowColor = P.glow; cx.shadowBlur = 14; }
+  path(); cx.strokeStyle = win ? '#fff' : P.path; cx.lineWidth = 5; cx.stroke();
+  cx.shadowBlur = 0;
+
+  // the singer's path: green where it was on the path, orange where it wandered
+  cx.lineWidth = 5;
+  for (let i = 1; i < slideTrail.length; i++) {
+    const a = slideTrail[i - 1], b = slideTrail[i];
+    if (a.m == null || b.m == null) continue;
+    cx.strokeStyle = win ? '#fff' : b.ok ? P.good : P.bad;
+    cx.beginPath(); cx.moveTo(a.x, Math.max(8, Math.min(H - 8, yOf(a.m)))); cx.lineTo(b.x, Math.max(8, Math.min(H - 8, yOf(b.m)))); cx.stroke();
+  }
+
+  // the ball riding the path while it plays, and the singer's dot while they trace
+  let t = null;
+  if (phase === 'tone') t = Math.max(0, Math.min(1, (now - toneStart) / (SLIDE_T * 1000)));
+  if (phase === 'ready') t = 0;
+  if (phase === 'trace') t = Math.min(1, (now - traceStart) / (SLIDE_T * 1000));
+  if (t != null) {
+    const x = xOfT(t), y = yOf(slideM(t));
+    if (phase === 'trace') { cx.strokeStyle = P.playhead; cx.lineWidth = 2; cx.beginPath(); cx.moveTo(x, 50); cx.lineTo(x, H - 30); cx.stroke(); }
+    cx.strokeStyle = P.ball; cx.lineWidth = 3; cx.fillStyle = phase === 'trace' ? 'transparent' : P.ball;
+    cx.beginPath(); cx.arc(x, y, phase === 'trace' ? 14 : 11, 0, 7); phase === 'trace' ? cx.stroke() : cx.fill();
+    if (phase === 'trace' && curM != null) {
+      const yv = Math.max(22, Math.min(H - 22, yOf(curM)));
+      voiceDot(x, yv, slideTrail.length && slideTrail[slideTrail.length - 1].ok ? P.good : P.bad, 14);
+    }
+  }
+  drawFx();
+}
+
+/* ---------- scoring, streaks, personal bests, ranks, achievements ----------
+   Each note earns 100 for matching, up to +60 for accuracy (average cents off while holding), up to +50 for
+   speed (how fast you locked on) and up to +30 for steadiness. Moderate pays ×1.25 and Strict ×1.5.
+   Melodies in a row (no skipping) build a streak: ×1.1, ×1.2 … up to ×2. */
+const STRICT_MULT = { '75': 0.8, '50': 1, '35': 1.25, '25': 1.5 };
+let sess = null, ns = null, melNotes = [];
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
+function sessionStart() {
+  sess = { voiced: 0, effort: 0, score: 0, streak: 0, melodies: 0, tight: 0, cents: [], win: [], told: {}, prev: { ...profile.best } }; // records to beat from earlier sessions
+  if (!profile.days.includes(today())) { profile.days.push(today()); profile.days = profile.days.slice(-400); }
+  if (profile.days.length >= 3) earn('days3');
+  if (profile.days.length >= 7) earn('days7');
+  saveProfile(); updStats();
+}
+function noteStart(now) { ns = { start: now, lock: null, n: 0, abs: 0, sum: 0, sq: 0 }; }
+function inTol(cur, now) {
+  if (!ns) return;
+  if (ns.lock == null) ns.lock = now;
+  ns.n++; ns.abs += Math.abs(cur); ns.sum += cur; ns.sq += cur * cur;
+}
+function noteDone() { // called once when a note has been held long enough
+  if (!ns || ns.done) return;
+  ns.done = true;
+  const n = Math.max(1, ns.n), avg = ns.abs / n, mean = ns.sum / n, sd = Math.sqrt(Math.max(0, ns.sq / n - mean * mean));
+  const lockSec = ((ns.lock ?? ns.start) - ns.start) / 1000;
+  const acc = Math.max(0, 1 - avg / 50), speed = Math.max(0, Math.min(1, (6 - lockSec) / 5)), steady = Math.max(0, 1 - sd / 25);
+  melNotes.push({ pts: Math.round(100 + 60 * acc + 50 * speed + 30 * steady), avg });
+  if (battle || !sess) return;
+  profile.tot.notes++; sess.cents.push(avg); sess.win.push(avg);
+  earn('first');
+  if (avg <= 5) earn('bullseye');
+  if (avg <= 20) earn('closer');
+  if (lockSec <= 0.5) earn('quick');
+  sess.tight = avg <= 10 ? sess.tight + 1 : 0;
+  if (sess.tight >= 10) earn('sniper');
+  if (sess.cents.length >= 10) { // closest average over a whole session
+    const a = sess.cents.reduce((x, y) => x + y, 0) / sess.cents.length;
+    if (profile.best.cents == null || a < profile.best.cents) {
+      if (sess.prev.cents != null && a < sess.prev.cents && sess.cents.length >= 15) pb('cents', '🏅 New best: your closest session yet!');
+      profile.best.cents = Math.round(a * 10) / 10;
+    }
+  }
+}
+const turnPoints = () => Math.round(melNotes.reduce((a, x) => a + x.pts, 0) * (STRICT_MULT[opts.level] || 1));
+function melodyWin() {
+  const base = turnPoints(); melNotes = [];
+  if (battle || !sess) return { pts: base, mult: 1 };
+  sess.streak++; sess.melodies++;
+  const mult = 1 + 0.1 * Math.min(10, sess.streak - 1), pts = Math.round(base * mult);
+  profile.tot.melodies++;
+  if (opts.level === '25' && ++profile.tot.strict >= 5) earn('strict');
+  if (!isWarm() && seq.length === 5) earn('lv5');
+  if (!isWarm() && lv() >= 3) earn('lv3');
+  if (profile.tot.melodies >= 50) earn('m50');
+  if (profile.tot.melodies >= 200) earn('m200');
+  bank(pts, mult);
+  if (sess.prev.melody && pts > sess.prev.melody) pb('melody', '🏅 New best melody score!');
+  profile.best.melody = Math.max(profile.best.melody, pts);
+  improvement();
+  saveProfile();
+  return { pts, mult };
+}
+function slideDone(pct, stars) {
+  const base = Math.round(pct * 3 * (STRICT_MULT[opts.level] || 1));
+  if (battle || !sess) return { pts: base, mult: 1 };
+  sess.streak = stars >= 2 ? sess.streak + 1 : 0;
+  const mult = sess.streak ? 1 + 0.1 * Math.min(10, sess.streak - 1) : 1, pts = Math.round(base * mult);
+  if (stars === 3) { earn('slide3'); if (++profile.tot.slides3 >= 5) earn('slide5'); }
+  bank(pts, mult);
+  if (sess.prev.slide && pts > sess.prev.slide) pb('slide', '🏅 New best slide!');
+  profile.best.slide = Math.max(profile.best.slide, pts);
+  saveProfile();
+  return { pts, mult };
+}
+function bank(pts, mult) { // add points to the session and the player's lifetime XP
+  sess.score += pts;
+  const before = rankOf(profile.xp);
+  profile.xp += pts;
+  const after = rankOf(profile.xp);
+  if (after !== before) toast(`${after.icon} Rank up: ${after.name}!` + gifts({ rank: after.name }));
+  if (sess.streak >= 5) earn('streak5');
+  if (sess.streak >= 10) earn('streak10');
+  if (sess.prev.streak >= 3 && sess.streak > sess.prev.streak) pb('streak', `🔥 New best streak: ${sess.streak}!`);
+  if (sess.prev.session && sess.score > sess.prev.session) pb('session', '🏅 New session record!');
+  profile.best.streak = Math.max(profile.best.streak, sess.streak); profile.best.session = Math.max(profile.best.session, sess.score);
+  pop(`+${pts}` + (mult > 1 ? ` 🔥` : ''));
+}
+// Rewards improvement, not just being good already: every 5 melodies, if your accuracy beats your own
+// recent average by a few cents you get a bonus.
+function improvement() {
+  if (sess.melodies % 5 || !sess.win.length) return;
+  const a = sess.win.reduce((x, y) => x + y, 0) / sess.win.length; sess.win = [];
+  if (profile.ema != null && a < profile.ema - 2) {
+    profile.xp += 500; sess.score += 500;
+    toast('📈 Improving! You beat your usual accuracy · +500');
+    earn('glowup');
+  }
+  profile.ema = profile.ema == null ? a : profile.ema * 0.8 + a * 0.2;
+}
+function skipped() { if (sess) sess.streak = 0; melNotes = []; updStats(); }
+function pb(kind, text) { if (!sess.told[kind]) { sess.told[kind] = 1; toast(text); } }
+function earn(id) {
+  if (profile.ach[id]) return;
+  profile.ach[id] = Date.now(); saveProfile();
+  const a = ACHS.find(x => x.id === id);
+  toast(`🏆 ${a.name}` + gifts({ ach: id }));
+}
+function gifts(r) { // what an achievement or rank unlocks, as text
+  const got = [];
+  for (const [type, list] of Object.entries(ITEMS)) for (const it of list) {
+    const q = reqOf(it); if (q && q.ach === r.ach && q.rank === r.rank) got.push(type === 'title' ? `title “${it[0]}”` : `${labelOf(it)} ${type === 'dot' ? 'dot' : type}`);
+  }
+  return got.length ? ` · Unlocked ${got.join(', ')}` : '';
+}
+const toasts = []; let toastBusy = false;
+function toast(text) { toasts.push(text); if (!toastBusy) nextToast(); }
+function nextToast() {
+  const t = toasts.shift(), el = $('toast');
+  if (!t) { toastBusy = false; return; }
+  toastBusy = true; el.textContent = t; el.classList.add('on');
+  setTimeout(() => { el.classList.remove('on'); setTimeout(nextToast, 350); }, 2600);
+}
+function pop(text) { const el = $('pop'); el.textContent = text; el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); }
+
+/* ---------- looks: trail styles, the voice dot, win effects ---------- */
+function drawTrail(pts, win) {
+  const style = profile.trail, now = performance.now() / 1000;
+  const Y = p => Math.max(8, Math.min(H - 8, yOf(p.m)));
+  cx.lineCap = 'round'; cx.lineJoin = 'round';
+  if (style === 'plain' || style === 'neon' || style === 'sparkle') {
+    const pass = (color, w) => {
+      cx.strokeStyle = color; cx.lineWidth = w; cx.beginPath(); let pen = false;
+      for (const p of pts) { if (p.m == null) { pen = false; continue; } pen ? cx.lineTo(p.x, Y(p)) : cx.moveTo(p.x, Y(p)); pen = true; }
+      cx.stroke();
+    };
+    const color = win && !profile.color ? 'rgba(255,255,255,.9)' : P.trail;
+    if (style === 'neon') { cx.shadowColor = P.trail; cx.shadowBlur = 16; pass(color, 5); cx.shadowBlur = 0; pass('rgba(255,255,255,.85)', 1.5); }
+    else pass(color, 4);
+    if (style === 'sparkle') for (let i = 0; i < pts.length; i += 7) {
+      const p = pts[i]; if (p.m == null) continue;
+      const tw = 0.5 + 0.5 * Math.sin(now * 6 + i);
+      cx.fillStyle = `rgba(255,255,255,${tw})`; star(p.x + Math.sin(i) * 6, Y(p) + Math.cos(i * 1.7) * 7, 2 + 2.5 * tw);
+    }
+    return;
+  }
+  for (let i = 1; i < pts.length; i++) { // rainbow and fire: colored segment by segment
+    const a = pts[i - 1], b = pts[i]; if (a.m == null || b.m == null) continue;
+    if (style === 'rainbow') { cx.strokeStyle = `hsl(${(b.x / W * 300 + now * 90) % 360},95%,60%)`; cx.lineWidth = 5; }
+    else { cx.strokeStyle = `hsl(${18 + 22 * Math.sin(i * 0.6 + now * 12)},100%,${55 + 8 * Math.sin(i + now * 9)}%)`; cx.lineWidth = 6 + 2 * Math.sin(i * 0.9 + now * 15); cx.shadowColor = '#ff7a00'; cx.shadowBlur = 12; }
+    cx.beginPath(); cx.moveTo(a.x, Y(a)); cx.lineTo(b.x, Y(b)); cx.stroke();
+  }
+  cx.shadowBlur = 0;
+}
+function star(x, y, r) {
+  cx.beginPath();
+  for (let k = 0; k < 8; k++) { const rr = k % 2 ? r * 0.4 : r, a = k * Math.PI / 4; cx.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+  cx.fill();
+}
+function voiceDot(x, y, color, r) { // the singer's dot: green on pitch, orange off; their emoji rides on it
+  cx.fillStyle = color; cx.strokeStyle = '#fff'; cx.lineWidth = 3;
+  cx.beginPath();
+  if (P.pixel) cx.rect(x - r, y - r, 2 * r, 2 * r); else cx.arc(x, y, r, 0, 7);
+  cx.fill(); cx.stroke();
+  if (profile.dot !== '●') {
+    cx.save(); cx.font = `${Math.round(r * 1.25)}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+    cx.textAlign = 'center'; cx.textBaseline = 'middle'; cx.fillText(profile.dot, x, y + 1); cx.restore();
+  }
+}
+let fx = [];
+function winFx(big) {
+  const e = profile.effect;
+  if (!big || e === 'flash') return;
+  if (e === 'shake') { const st = $('stage'); st.classList.remove('shake'); void st.offsetWidth; st.classList.add('shake'); return; }
+  const cols = P.solf || ['#ff6b4a', '#ffd166', '#19b35a', '#4ea8ff', '#b69cff', '#ff77a8'];
+  const rnd = a => a[Math.floor(Math.random() * a.length)];
+  if (e === 'confetti') fx = Array.from({ length: 90 }, () => ({ k: 'c', x: Math.random() * W, y: -Math.random() * H * 0.4, vx: (Math.random() - 0.5) * 2, vy: 2 + Math.random() * 3, r: Math.random() * 6, vr: (Math.random() - 0.5) * 0.3, c: rnd(cols), life: 1 }));
+  if (e === 'emoji') fx = Array.from({ length: 34 }, () => ({ k: 'e', x: Math.random() * W, y: -Math.random() * H * 0.5, vx: 0, vy: 2.5 + Math.random() * 3, r: 0, vr: (Math.random() - 0.5) * 0.1, life: 1, s: profile.dot === '●' ? '⭐' : profile.dot }));
+  if (e === 'fireworks') {
+    fx = [];
+    for (let b = 0; b < 3; b++) {
+      const bx = W * (0.25 + 0.25 * b), by = H * (0.3 + 0.15 * Math.random()), c = rnd(cols);
+      for (let i = 0; i < 40; i++) { const a = Math.random() * 7, v = 2 + Math.random() * 4; fx.push({ k: 'f', x: bx, y: by, vx: Math.cos(a) * v, vy: Math.sin(a) * v, c, life: 1 + b * 0.25, wait: b * 12 }); }
+    }
+  }
+}
+function drawFx() {
+  if (!fx.length) return;
+  cx.save();
+  for (const p of fx) {
+    if (p.wait > 0) { p.wait--; continue; }
+    p.x += p.vx; p.y += p.vy;
+    if (p.k === 'f') { p.vx *= 0.97; p.vy = p.vy * 0.97 + 0.08; p.life -= 0.016; }
+    else { p.r += p.vr; p.life -= 0.006; if (p.y > H + 20) p.life = 0; }
+    if (p.life <= 0) continue;
+    cx.globalAlpha = Math.min(1, p.life);
+    if (p.k === 'f') { cx.fillStyle = p.c; cx.shadowColor = p.c; cx.shadowBlur = 8; cx.beginPath(); cx.arc(p.x, p.y, 2.5, 0, 7); cx.fill(); }
+    else if (p.k === 'c') { cx.shadowBlur = 0; cx.fillStyle = p.c; cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillRect(-4, -2.5, 8, 5); cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    else { cx.shadowBlur = 0; cx.font = '26px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; cx.textAlign = 'center'; cx.translate(p.x, p.y); cx.rotate(p.r); cx.fillText(p.s, 0, 0); cx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+  }
+  cx.restore();
+  fx = fx.filter(p => p.life > 0);
+}
+
+/* ---------- the Locker: name, rank, bests, and customizing ---------- */
+function paintProfileBar() {
+  const r = rankOf(profile.xp);
+  $('pdot').textContent = profile.dot === '●' ? '🎤' : profile.dot;
+  $('pname').textContent = profile.name || 'Set up your locker';
+  $('prank').textContent = `${r.icon} ${r.name} · ${profile.title} · ${profile.xp.toLocaleString()} XP`;
+}
+function openLocker() { previewTheme = null; paintLocker(); $('lockhint').textContent = ''; show('locker'); $('locker').scrollTop = 0; }
+function paintLocker() {
+  $('lname').value = profile.name;
+  const r = rankOf(profile.xp), i = RANKS.indexOf(r), nx = RANKS[i + 1];
+  $('lrankicon').textContent = r.icon; $('lrank').textContent = `${r.name} · ${profile.xp.toLocaleString()} XP`;
+  $('lbar').style.width = nx ? `${Math.round(100 * (profile.xp - r.xp) / (nx.xp - r.xp))}%` : '100%';
+  $('lnext').textContent = nx ? `${(nx.xp - profile.xp).toLocaleString()} XP to ${nx.icon} ${nx.name}` : 'Top rank. Legendary!';
+  const b = profile.best, st = (v, l) => `<div><b>${v}</b>${l}</div>`;
+  $('lstats').innerHTML = st(b.session.toLocaleString(), 'best session') + st(b.streak, 'best streak') + st(b.melody.toLocaleString(), 'best melody') +
+    st(b.cents == null ? '–' : b.cents + '¢', 'closest session') + st(profile.tot.melodies, 'melodies sung') + st(profile.days.length, 'days practiced');
+  const cur = { theme: previewTheme || opts.theme, dot: profile.dot, trail: profile.trail, effect: profile.effect, title: profile.title };
+  for (const el of document.querySelectorAll('.pick')) {
+    const type = el.dataset.type;
+    el.innerHTML = ITEMS[type].map(it => {
+      const ok = reqMet(reqOf(it));
+      return `<button data-id="${it[0]}" class="${ok ? '' : 'locked'}" aria-pressed="${it[0] === cur[type]}" aria-label="${labelOf(it)}${ok ? '' : ' (locked)'}">${labelOf(it)}</button>`;
+    }).join('');
+  }
+  $('lcolor').value = profile.color || '#ff6b4a';
+  const got = ACHS.filter(a => profile.ach[a.id]).length;
+  $('lachn').textContent = `${got} of ${ACHS.length}`;
+  $('lachs').innerHTML = ACHS.map(a => { const g = gifts({ ach: a.id }).replace(' · Unlocked ', 'Unlocks ');
+    return `<li class="${profile.ach[a.id] ? '' : 'no'}"><span>${profile.ach[a.id] ? a.icon : '🔒'}</span><b>${a.name}</b><small>${a.desc}${g ? ' ' + g + '.' : ''}</small></li>`; }).join('');
+}
+document.querySelectorAll('.pick').forEach(el => el.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const type = el.dataset.type, id = b.dataset.id, it = ITEMS[type].find(x => x[0] === id), req = reqOf(it);
+  if (!reqMet(req)) {
+    if (type === 'theme') { previewTheme = id; applyTheme(); paintLocker(); $('lockhint').textContent = `👀 Previewing ${labelOf(it)}. To keep it, ${reqText(req)}`; }
+    else $('lockhint').textContent = `🔒 ${labelOf(it)}: to unlock, ${reqText(req)}`;
+    return;
+  }
+  if (type === 'theme') { previewTheme = null; opts.theme = id; saveOpts(); }
+  else profile[type] = id;
+  saveProfile(); applyTheme(); paintLocker();
+  $('lockhint').textContent = `✅ ${labelOf(it)} equipped`;
+}));
+$('lockerbtn').addEventListener('click', openLocker);
+$('lback').addEventListener('click', () => { previewTheme = null; paintSeg(); show('setup'); });
+$('lname').addEventListener('input', () => { profile.name = $('lname').value.trim().slice(0, 16); saveProfile(); });
+$('lcolor').addEventListener('input', () => { profile.color = $('lcolor').value; saveProfile(); applyTheme(); });
+$('lcolorreset').addEventListener('click', () => { profile.color = ''; saveProfile(); applyTheme(); paintLocker(); });
+$('lreset').addEventListener('click', () => {
+  if (!confirm('Erase your points, rank, personal bests, achievements and unlocks on this device? This can’t be undone.')) return;
+  profile = freshProfile(); checkEquipped(); saveOpts(); saveProfile(); applyTheme(); paintLocker();
+});
+
+/* ---------- Battle: pass one phone around ----------
+   Everyone sings the same melodies (or slides). Score by player, or by section (each section's average,
+   so a section with fewer singers isn't behind). Battles don't change anyone's Locker progress. */
+const TURN = 20; // seconds per turn
+const SECTIONS = { S: 'Sopranos', A: 'Altos', T: 'Tenors', B: 'Basses' };
+let battle = null;
+let bset = { mode: 'players', rounds: '3', players: [{ name: '', sec: 'S' }, { name: '', sec: 'A' }] };
+try { const v = JSON.parse(localStorage.getItem('pm-battle') || 'null'); if (v && Array.isArray(v.players)) bset = { ...bset, ...v }; } catch {}
+const saveBset = () => { try { localStorage.setItem('pm-battle', JSON.stringify(bset)); } catch {} };
+const esc = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+function paintBattle() {
+  for (const [id, v] of [['bmode', bset.mode], ['brounds', bset.rounds]])
+    $(id).querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+  $('bmodehint').textContent = bset.mode === 'sections' ? 'Each section’s score is its singers’ average, so small sections can still win.' : 'Every singer for themselves.';
+  $('bplayers').dataset.mode = bset.mode;
+  $('bplayers').innerHTML = bset.players.map((p, i) => `<div class="brow">
+    <input type="text" maxlength="16" data-i="${i}" placeholder="Player ${i + 1}" value="${esc(p.name)}" aria-label="Player ${i + 1} name">
+    <select data-i="${i}" aria-label="Player ${i + 1} section">${Object.entries(SECTIONS).map(([k, v]) => `<option value="${k}"${p.sec === k ? ' selected' : ''}>${v}</option>`).join('')}</select>
+    <button data-del="${i}" aria-label="Remove player ${i + 1}"${bset.players.length <= 2 ? ' disabled' : ''}>✕</button></div>`).join('');
+  $('badd').hidden = bset.players.length >= 16;
+}
+$('bmode').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { bset.mode = b.dataset.v; saveBset(); paintBattle(); } });
+$('brounds').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { bset.rounds = b.dataset.v; saveBset(); paintBattle(); } });
+$('bplayers').addEventListener('input', e => { const i = e.target.dataset.i; if (i != null && e.target.tagName === 'INPUT') { bset.players[i].name = e.target.value; saveBset(); } });
+$('bplayers').addEventListener('change', e => { const i = e.target.dataset.i; if (i != null && e.target.tagName === 'SELECT') { bset.players[i].sec = e.target.value; saveBset(); } });
+$('bplayers').addEventListener('click', e => { const b = e.target.closest('[data-del]'); if (b) { bset.players.splice(+b.dataset.del, 1); saveBset(); paintBattle(); } });
+$('badd').addEventListener('click', () => { const secs = Object.keys(SECTIONS); bset.players.push({ name: '', sec: secs[bset.players.length % 4] }); saveBset(); paintBattle(); });
+$('battlebtn').addEventListener('click', () => { $('berr').textContent = ''; paintBattle(); show('battle'); });
+$('bback').addEventListener('click', () => show('setup'));
+$('bstart').addEventListener('click', async () => {
+  if (bset.mode === 'sections' && new Set(bset.players.map(p => p.sec)).size < 2) { $('berr').textContent = 'Put singers in at least two different sections.'; return; }
+  if (!(await prepare($('bstart'), $('berr')))) return;
+  beginBattle();
+});
+function beginBattle() {
+  const rounds = +bset.rounds;
+  lastNote = null; key = null; sess = null;
+  battle = { mode: bset.mode, rounds, round: 0, turn: 0, turnStart: 0,
+    players: bset.players.map((p, i) => ({ name: p.name.trim() || `Player ${i + 1}`, sec: p.sec, total: 0 })), items: [] };
+  let prev = null;
+  for (let r = 0; r < rounds; r++) { // the same melody (or slide) for everyone in a round
+    if (isSlide()) { prev = makeSlide(prev); battle.items.push(prev); }
+    else { const m = makeSeq(); lastNote = m[m.length - 1]; battle.items.push(m); }
+  }
+  battlePass();
+}
+function standings() {
+  const ps = [...battle.players].sort((a, b) => b.total - a.total);
+  let secs = [];
+  if (battle.mode === 'sections') {
+    const g = {};
+    for (const p of battle.players) (g[p.sec] = g[p.sec] || []).push(p.total);
+    secs = Object.entries(g).map(([k, t]) => ({ name: SECTIONS[k], total: Math.round(t.reduce((a, b) => a + b, 0) / t.length) })).sort((a, b) => b.total - a.total);
+  }
+  return { ps, secs };
+}
+const listHtml = (rows, top = true) => rows.map((r, i) => `<li class="${top && i === 0 && r.total > 0 ? 'top' : ''}"><span>${i + 1}. ${esc(r.name)}</span><span>${r.total.toLocaleString()}</span></li>`).join('');
+function battlePass() {
+  phase = 'idle'; document.body.classList.remove('win'); syncAlong(null);
+  if (toneNode) try { toneNode.stop(); } catch {}
+  const p = battle.players[battle.turn], { ps, secs } = standings();
+  $('pround').textContent = `Round ${battle.round + 1} of ${battle.rounds}`;
+  $('pwho').textContent = p.name;
+  $('psec').textContent = battle.mode === 'sections' ? SECTIONS[p.sec] : '';
+  $('pstand').innerHTML = (battle.round || battle.turn) ? listHtml(battle.mode === 'sections' ? secs : ps) : '';
+  show('pass');
+}
+$('pready').addEventListener('click', () => {
+  show('game'); resize(); voiceOct = 0;
+  battle.turnStart = 0; melNotes = []; fx = []; $('tleft').textContent = TURN;
+  const item = battle.items[battle.round];
+  if (isSlide()) newSlide(item); else newMelody(item);
+  $('skip').textContent = 'Pass';
+  updStats();
+});
+$('pend').addEventListener('click', () => { if (confirm('End the battle now?')) battleResults(); });
+function battleTurnEnd(pts, why, finished) { // a turn is over: sang it, ran out of time, or passed
+  const p = battle.players[battle.turn];
+  p.total += pts;
+  if (toneNode) try { toneNode.stop(); } catch {}
+  phase = 'win'; winAt = performance.now(); winFor = 2400;
+  if (finished) { document.body.classList.add('win'); winFx(true); }
+  if (why) { $('msg').textContent = why; $('sub').textContent = `${p.name} · +${pts}`; }
+  else if (!isSlide()) { $('msg').textContent = 'You sang it!'; $('sub').textContent = `${p.name} · +${pts}`; }
+  pop(`+${pts}`);
+  updStats();
+}
+function battleNext() {
+  battle.turn++;
+  if (battle.turn >= battle.players.length) { battle.turn = 0; battle.round++; }
+  if (battle.round >= battle.rounds) battleResults(); else battlePass();
+}
+function battleResults() {
+  phase = 'idle'; document.body.classList.remove('win'); syncAlong(null);
+  if (toneNode) try { toneNode.stop(); } catch {}
+  const { ps, secs } = standings(), lead = battle.mode === 'sections' ? secs : ps;
+  const tie = lead.length > 1 && lead[0].total === lead[1].total;
+  $('rwho').textContent = tie ? 'It’s a tie!' : `${lead[0].name} win${battle.mode === 'sections' ? '' : 's'}!`;
+  $('rstand').innerHTML = (battle.mode === 'sections' ? `<ul class="standings"><h3>Sections (average)</h3>${listHtml(secs)}</ul>` : '') +
+    `<ul class="standings">${battle.mode === 'sections' ? '<h3>Singers</h3>' : ''}${listHtml(ps, battle.mode !== 'sections')}</ul>`;
+  show('results');
+}
+$('ragain').addEventListener('click', () => beginBattle());
+$('rdone').addEventListener('click', () => { battle = null; paintSeg(); show('setup'); });
+
+/* ---------- extra help for singers who are still finding the pitch ---------- */
+let voiceOct = 0, octVotes = [], hearTip = false, offSince = 0, lastGuide = 0;
+let wu = { home: null, target: null, prev: null, wins: 0, since: 0, told: false }; // Follow me warm-up
+function resetHelp() { hearTip = false; offSince = 0; $('hearbtn').classList.remove('tip'); }
+// Tone in the singer's octave: if they keep singing the note an octave (or two) away, play it there.
+function octVote(c) {
+  if (battle || !$('oct').checked || opts.help === false) return;
+  octVotes.push(Math.round(c / 1200)); if (octVotes.length > 90) octVotes.shift();
+  if (octVotes.length < 40) return;
+  const k = octVotes[octVotes.length - 1], same = octVotes.filter(v => v === k).length;
+  if (k !== voiceOct && Math.abs(k) <= 2 && same >= octVotes.length * 0.75) {
+    voiceOct = k; octVotes = [];
+    toast(k ? `🎵 Playing the tone in your octave` : '🎵 Back to the original octave');
+    const set = SETS[opts.sound]; if (set) loadSamples(set, rangeNotes().map(m => m + 12 * k)).catch(() => {});
+  }
+}
+// Effort counts too: every 10 seconds of singing earns a little XP, and 5 minutes earns Hard Worker.
+function effort(dt) {
+  if (battle || !sess) return;
+  sess.voiced += dt; sess.effort += dt;
+  if (sess.effort >= 10) { sess.effort -= 10; addXP(20); }
+  if (sess.voiced >= 300) earn('persist');
+}
+function addXP(n) {
+  const before = rankOf(profile.xp); profile.xp += n; const after = rankOf(profile.xp);
+  if (after !== before) toast(`${after.icon} Rank up: ${after.name}!` + gifts({ rank: after.name }));
+  saveProfile();
+}
+// When a singer is stuck: a slide from their voice to the note, a nudge to compare, or (warm-up) a step back.
+function helpTick(cur, curM, now, tol) {
+  if (battle || opts.help === false || !ns) return false;
+  const stuck = now - ns.start;
+  if (cur != null && Math.abs(cur) > tol) { if (!offSince) offSince = now; } else if (cur != null) offSince = 0;
+  if (!hearTip && stuck > 8000 && sess && sess.voiced > 1) { hearTip = true; $('hearbtn').classList.add('tip'); }
+  if (isWarm() && wu.since && now - wu.since > 14000) { // too far: go back to the last note they matched
+    if (wu.target !== wu.prev && wu.prev != null) { wu.target = wu.prev; toast('↩️ Let’s go back to your last note'); }
+    else { wu.target = null; toast('🌱 Let’s find a new comfy note'); }
+    newWarm(); return true;
+  }
+  if (offSince && now - offSince > 3500 && now - lastGuide > 7000 && curM != null) {
+    lastGuide = now; offSince = 0;
+    const to = seq[idx] + 12 * voiceOct, from = curM + 12 * voiceOct;
+    if (toneNode) try { toneNode.stop(); } catch {}
+    syncAlong(null);
+    toneNode = playGlide(from, to);
+    toneStart = now; toneUntil = now + 2000 + 250; phase = 'tone';
+    $('msg').textContent = to > from ? 'Follow the slide ↗' : 'Follow the slide ↘';
+    $('sub').textContent = 'Slide your voice the same way';
+    return true;
+  }
+  return false;
+}
+function playGlide(a, b) { // a tone that slides from the singer's pitch to the target, then holds it
+  const t0 = ac.currentTime + 0.05, D1 = 1.2, D2 = 0.7, set = SETS.strings, p = set.pick(Math.round(b)), r = ready[p.id];
+  const g = ac.createGain();
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(0.8, t0 + 0.06);
+  g.gain.setValueAtTime(0.8, t0 + D1 + D2 - 0.15); g.gain.linearRampToValueAtTime(0, t0 + D1 + D2);
+  g.connect(ac.destination);
+  let node;
+  if (opts.sound !== 'sine' && r) {
+    const rate = m => 2 ** ((m - p.s) / 12 - r.dev / 1200);
+    node = ac.createBufferSource(); node.buffer = r.buf;
+    node.playbackRate.setValueAtTime(rate(a), t0); node.playbackRate.exponentialRampToValueAtTime(rate(b), t0 + D1);
+    node.connect(g); node.start(t0, set.offset);
+  } else {
+    node = ac.createOscillator();
+    const w = opts.sound === 'sine' ? null : wave('warm'); if (w) node.setPeriodicWave(w); else node.type = 'sine';
+    node.frequency.setValueAtTime(midiHz(a), t0); node.frequency.exponentialRampToValueAtTime(midiHz(b), t0 + D1);
+    node.connect(g); node.start(t0);
+  }
+  node.stop(t0 + D1 + D2 + 0.05);
+  return { stop() { fadeOut(g, () => { try { node.stop(); } catch {} }); } };
+}
+// Hear me: play back the singer's last few seconds, then the note, so they can hear the difference.
+$('hearbtn').addEventListener('click', () => {
+  if (!ring || !ac || phase !== 'listen' || !seq.length) return;
+  const sr = ac.sampleRate, N = ring.length, lin = new Float32Array(N);
+  for (let i = 0; i < N; i++) lin[i] = ring[(ringAt + i) % N];
+  const w = Math.round(sr * 0.02), rms = i => { let q = 0; for (let j = i; j < i + w; j++) q += lin[j] * lin[j]; return Math.sqrt(q / w); };
+  let end = -1;
+  for (let i = N - w; i >= 0; i -= w) if (rms(i) > 0.015) { end = i + w; break; }
+  if (end < 0) { $('msg').textContent = 'Sing first, then tap 👂'; return; }
+  let start = end - w;
+  while (start - w >= 0 && rms(start - w) > 0.008 && end - start < sr * 2.5) start -= w;
+  if (end - start < sr * 0.4) start = Math.max(0, end - Math.round(sr * 0.8));
+  const clip = lin.slice(start, end);
+  let peak = 0; for (const v of clip) peak = Math.max(peak, Math.abs(v));
+  const gain = Math.min(25, 0.8 / (peak || 1)), fade = Math.round(sr * 0.02);
+  for (let i = 0; i < clip.length; i++) clip[i] *= gain * Math.min(1, i / fade, (clip.length - i) / fade);
+  const b = ac.createBuffer(1, clip.length, sr); b.copyToChannel(clip, 0);
+  if (toneNode) try { toneNode.stop(); } catch {}
+  syncAlong(null);
+  const t0 = ac.currentTime + 0.05, dur = clip.length / sr, src = ac.createBufferSource();
+  src.buffer = b; src.connect(ac.destination); src.start(t0);
+  const target = seq[idx] + 12 * voiceOct;
+  toneNode = voice([{ m: target, s: t0 + dur + 0.4, e: t0 + dur + 1.8 }]);
+  const now = performance.now();
+  toneStart = now; toneUntil = now + (dur + 1.8) * 1000 + 300;
+  phase = 'tone';
+  $('msg').textContent = '👂 That was you…';
+  setTimeout(() => { if (phase === 'tone') $('msg').textContent = '…and this is the note'; }, (dur + 0.35) * 1000);
+  $('sub').textContent = 'Were you higher or lower?';
+  hearTip = false; $('hearbtn').classList.remove('tip');
+  if (!battle && sess && ++profile.tot.heard >= 5) earn('helped');
+  saveProfile();
+});
+
+// Follow me warm-up: the singer picks the note, then follows it up and down in small steps.
+function newWarm() {
+  idx = 0; held = 0; trail.length = 0; recent = []; melNotes = []; resetHelp(); if (ring) ring.fill(0);
+  document.body.classList.remove('win');
+  $('skip').textContent = 'New start note';
+  wu.since = 0;
+  if (wu.target == null) {
+    phase = 'free'; seq = []; key = null;
+    $('msg').textContent = 'Sing any note that feels comfy';
+    $('sub').textContent = 'On “loo” or “ah.” Hold it steady and I’ll find it.';
+    updStats(); return;
+  }
+  seq = [wu.target]; lastNote = wu.target;
+  updStats(); playSeq();
+  wu.since = performance.now() + (toneUntil - performance.now());
+}
+function freeTick(now) {
+  const hz = detect(); let curM = null;
+  if (hz) { recent.push({ t: now, m: 69 + 12 * Math.log2(hz / 440) }); effort(1 / 60); }
+  recent = recent.filter(r => now - r.t <= 700);
+  const ms = recent.map(r => r.m);
+  if (ms.length >= 4) curM = median(ms);
+  if (ms.length >= 20 && now - recent[0].t >= 550 && Math.max(...ms) - Math.min(...ms) < 0.8) {
+    const home = Math.max(36, Math.min(84, Math.round(median(ms))));
+    wu.home = wu.target = wu.prev = home;
+    key = home; SP = [1, 3, 5, 6, 8, 10].includes(home % 12) ? NAMES_F : NAMES_S; // their note is do
+    pop(`🎯 ${noteName(home)}`);
+    newWarm(); return;
+  }
+  if (curM != null) $('msg').textContent = 'Hold it steady…';
+  drawFree(curM);
+}
+function drawFree(curM) {
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H);
+  staffOn = false;
+  vMid = curM ?? vMid; vSpan = VIEW;
+  cx.lineWidth = 1; cx.strokeStyle = P.grid;
+  for (let m = Math.ceil(vMid - vSpan - 2); m <= vMid + vSpan + 2; m++) { const y = yOf(m); cx.beginPath(); cx.moveTo(0, y); cx.lineTo(W, y); cx.stroke(); }
+  if (curM == null) return;
+  const y = yOf(curM);
+  cx.strokeStyle = P.lineDim; cx.lineWidth = 4; cx.beginPath(); cx.moveTo(L, y); cx.lineTo(W - R, y); cx.stroke();
+  voiceDot(W / 2, y, P.good, 18);
+  cx.fillStyle = P.text; cx.font = '800 16px Nunito,system-ui,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'bottom';
+  cx.fillText(NAMES_S[Math.round(curM) % 12] + (Math.floor(Math.round(curM) / 12) - 1), W / 2, y - 24);
+  cx.textAlign = 'left';
+}
+function warmWin() {
+  wu.wins++; wu.prev = wu.target;
+  if (sess && ++profile.tot.warm >= 5) earn('warm5');
+  if (wu.wins === 10 && !wu.told) { wu.told = true; toast('🌱 Nice warm-up! Ready to try Level 1?'); }
+  const step = wu.wins < 3 ? 1 : wu.wins < 6 ? 2 : 1 + Math.floor(Math.random() * 3), off = wu.target - wu.home;
+  let dir = Math.random() < 0.5 ? -1 : 1;
+  if (Math.abs(off + dir * step) > 5) dir = -dir; // stay near their comfy note
+  wu.target += dir * step;
+}
+
+/* ---------- sheet music view ----------
+   The notes are drawn on a five-line staff with a clef and the key signature. The singer's voice is placed
+   between the lines and spaces: each note of the key sits exactly on its line or space, and pitches in
+   between land in between, so the dot still shows how close they are. */
+const LETTERS = 'CDEFGAB', NAT = [0, 2, 4, 5, 7, 9, 11];
+const SHARP_POS = [8, 5, 9, 6, 3, 7, 4], FLAT_POS = [4, 7, 3, 6, 2, 5, 1]; // treble-staff spots (0 = bottom line)
+const CLEF_BOTTOM = { treble: 30, treble8: 23, bass: 18 }; // the bottom line's note, as octave*7 + letter (E4, E3 sounding, G2)
+let ST = null, staffOn = false;
+function keyInfo(k) {
+  const kl = LETTERS.indexOf(KEY_NAMES[k % 12][0]), acc = {};
+  for (let d = 0; d < 7; d++) { const l = (kl + d) % 7; acc[l] = (((k + MAJ[d]) % 12 - NAT[l] + 18) % 12) - 6; }
+  const v = Object.values(acc);
+  return { kl, acc, sharps: v.filter(a => a > 0).length, flats: v.filter(a => a < 0).length };
+}
+function spell(m) { // letter, accidental and staff step (octave*7 + letter) for a note, spelled in the key
+  let l, a;
+  if (degree(m) >= 0) { l = (ST.ki.kl + degree(m)) % 7; a = ((m % 12 - NAT[l] + 18) % 12) - 6; }
+  else { const nm = SP[m % 12]; l = LETTERS.indexOf(nm[0]); a = nm.includes('♯') ? 1 : nm.includes('♭') ? -1 : 0; }
+  return { l, a, dia: (Math.floor((m - a) / 12) - 1) * 7 + l };
+}
+function staffPos(m) {
+  let a = Math.floor(m), b = Math.ceil(m);
+  while (degree(a) < 0) a--;
+  while (degree(b) < 0) b++;
+  const pa = spell(a).dia;
+  return a === b ? pa : pa + (spell(b).dia - pa) * (m - a) / (b - a);
+}
+function staffLayout() {
+  const ki = keyInfo(key), avg = seq.reduce((x, y) => x + y, 0) / seq.length;
+  const clef = opts.clef === 'auto' || !CLEF_BOTTOM[opts.clef] ? (avg >= 59 ? 'treble' : 'bass') : opts.clef;
+  ST = { ki, clef, bottom: CLEF_BOTTOM[clef] };
+  const ps = seq.map(m => spell(m).dia - ST.bottom);
+  const lo = Math.min(0, ...ps) - 3, hi = Math.max(8, ...ps) + 3;
+  ST.ps = ps; ST.lo = Math.min(0, ...ps);
+  ST.sp = Math.max(11, Math.min(24, (H - 160) / ((hi - lo) / 2)));
+  ST.mid = (lo + hi) / 2; ST.cy = H / 2 + 22;
+  ST.n = Math.max(ki.sharps, ki.flats); ST.sharp = ki.sharps > 0;
+  ST.left = L + ST.sp * 3.5 + ST.n * ST.sp * 0.95 + ST.sp;
+}
+const sY = p => ST.cy - (p - ST.mid) * ST.sp / 2;
+// Draw a music symbol h pixels tall with its top edge at y (fonts differ, so measure rather than guess).
+function glyph(ch, x, top, h, align) {
+  cx.font = '100px "Noto Music",serif';
+  const mt = cx.measureText(ch), full = (mt.actualBoundingBoxAscent + mt.actualBoundingBoxDescent) || 100, k = h / full;
+  cx.font = `${100 * k}px "Noto Music",serif`;
+  cx.textAlign = align || 'left'; cx.textBaseline = 'alphabetic';
+  cx.fillText(ch, x, top + mt.actualBoundingBoxAscent * k);
+  cx.textAlign = 'left';
+}
+function drawStaff(win, playing) {
+  const { sp } = ST, x0 = 14, x1 = W - 14, ink = win ? '#fff' : P.text;
+  cx.save(); cx.shadowBlur = 0;
+  cx.strokeStyle = win ? 'rgba(255,255,255,.85)' : P.textDim; cx.lineWidth = 1.5;
+  for (let q = 0; q <= 8; q += 2) { cx.beginPath(); cx.moveTo(x0, sY(q)); cx.lineTo(x1, sY(q)); cx.stroke(); }
+  // clef and key signature
+  cx.fillStyle = ink; cx.textAlign = 'left'; cx.textBaseline = 'alphabetic';
+  const cxl = x0 + sp * 0.3;
+  if (ST.clef === 'bass') glyph('𝄢', cxl, sY(8) - sp * 0.05, sp * 3.25);
+  else {
+    glyph('𝄞', cxl, sY(8) - sp * 1.45, sp * 6.9);
+    if (ST.clef === 'treble8') { cx.font = `800 ${sp * 0.95}px Nunito,system-ui,sans-serif`; cx.textAlign = 'center'; cx.textBaseline = 'top'; cx.fillText('8', cxl + sp * 1.15, sY(-3.1)); cx.textAlign = 'left'; cx.textBaseline = 'alphabetic'; }
+  }
+  const shift = ST.clef === 'bass' ? -2 : 0;
+  for (let i = 0; i < ST.n; i++) {
+    const q = (ST.sharp ? SHARP_POS : FLAT_POS)[i] + shift, x = x0 + sp * 3.5 + i * sp * 0.95;
+    if (ST.sharp) glyph('♯', x, sY(q) - sp * 1.35, sp * 2.7); else glyph('♭', x, sY(q) - sp * 1.75, sp * 2.25);
+  }
+  // the notes
+  const n = seq.length, labelY = sY(Math.min(-2, ...ST.ps.map(q => q >= 4 ? q - 7 : q)) - 1.5);
+  for (let i = 0; i < n; i++) {
+    const s = seg(i), x = s.a + sp * 0.9, m = seq[i], sp_ = spell(m), q = sp_.dia - ST.bottom, y = sY(q);
+    const done = win || i < idx, now = phase === 'listen' && i === idx, lit = i === playing, bright = now || lit || n === 1;
+    const hue = P.solf ? P.solf[degree(m)] : null;
+    const col = done ? (win ? '#fff' : P.good) : hue || (bright ? P.line : P.lineDim);
+    cx.globalAlpha = !done && !bright ? 0.65 : 1;
+    cx.strokeStyle = win ? '#fff' : P.textDim; cx.lineWidth = 1.5; // ledger lines
+    for (let k = -2; k >= q; k -= 2) { cx.beginPath(); cx.moveTo(x - sp, sY(k)); cx.lineTo(x + sp, sY(k)); cx.stroke(); }
+    for (let k = 10; k <= q; k += 2) { cx.beginPath(); cx.moveTo(x - sp, sY(k)); cx.lineTo(x + sp, sY(k)); cx.stroke(); }
+    if (sp_.a !== (ST.ki.acc[sp_.l] || 0)) { // accidental outside the key signature
+      cx.fillStyle = col;
+      if (sp_.a > 0) glyph('♯', x - sp * 1.9, y - sp * 1.35, sp * 2.7);
+      else if (sp_.a < 0) glyph('♭', x - sp * 1.9, y - sp * 1.75, sp * 2.25);
+      else glyph('♮', x - sp * 1.8, y - sp * 1.35, sp * 2.7);
+    }
+    cx.fillStyle = col; cx.strokeStyle = col;
+    if (bright && !win && P.glow) { cx.shadowColor = P.glow; cx.shadowBlur = 12; }
+    cx.beginPath(); cx.ellipse(x, y, sp * 0.62, sp * 0.44, -0.35, 0, 7); cx.fill();
+    cx.lineWidth = Math.max(1.5, sp * 0.1); cx.beginPath();
+    if (q < 4) { cx.moveTo(x + sp * 0.56, y - sp * 0.1); cx.lineTo(x + sp * 0.56, y - sp * 3.4); }
+    else { cx.moveTo(x - sp * 0.56, y + sp * 0.1); cx.lineTo(x - sp * 0.56, y + sp * 3.4); }
+    cx.stroke(); cx.shadowBlur = 0;
+    cx.fillStyle = win ? '#fff' : hue || (done || bright ? P.text : P.textDim);
+    cx.font = '700 14px Nunito,system-ui,sans-serif'; cx.textAlign = 'center'; cx.textBaseline = 'top';
+    cx.fillText(solf(m), x, labelY); cx.textAlign = 'left'; cx.textBaseline = 'alphabetic';
+    cx.globalAlpha = 1;
+  }
+  cx.restore();
+}
+
+/* ---------- main loop ---------- */
+let loopOn = false;
+function loop(now) {
+  requestAnimationFrame(loop);
+  if (phase === 'idle') return;
+  const dt = Math.min(0.1, (now - (last || now)) / 1000); last = now;
+  capOn = false;
+  if (isSlide()) { slideTick(now); return; }
+  if (phase === 'free') { freeTick(now); return; }
+  capOn = phase === 'listen';
+  const n = seq.length, tol = +opts.level;
+  let cur = null, curM = null;
+
+  if (phase === 'tone' && now > toneUntil) {
+    phase = 'listen'; $('msg').textContent = 'Now you sing!'; noteStart(now);
+    if (battle && !battle.turnStart) battle.turnStart = now;
+  }
+
+  if (phase === 'listen') {
+    const target = seq[idx], label = n === 1 ? 'Your note: ' + noteLabel(target) : `Note ${idx + 1} of ${n} · ${noteLabel(target)}`;
+    const hz = detect();
+    if (hz) {
+      let c = 1200 * Math.log2(hz / midiHz(target));
+      octVote(c); effort(dt);
+      if ($('oct').checked) c = ((c + 600) % 1200 + 1200) % 1200 - 600;
+      recent.push({ t: now, c });
+    }
+    // Average the last ~350 ms of singing: vibrato swings above and below the note,
+    // so its average is the pitch the singer is aiming for.
+    recent = recent.filter(r => now - r.t <= VIB);
+    if (recent.length >= 4) {
+      const sorted = recent.map(r => r.c).sort((a, b) => a - b), cut = Math.floor(sorted.length / 8);
+      const mid = sorted.slice(cut, sorted.length - cut); // ignore the odd glitchy frame at each end
+      cur = mid.reduce((a, b) => a + b, 0) / mid.length;
+      curM = target + cur / 100;
+    }
+
+    const tip = hearTip ? ' · Tap 👂 to compare' : '';
+    if (cur != null && Math.abs(cur) <= tol) {
+      held += dt; inTol(cur, now);
+      $('msg').textContent = 'Hold it…';
+      $('sub').textContent = label + tip;
+    } else {
+      held = Math.max(0, held - dt); // a brief wobble or breath only costs a little progress
+      $('sub').textContent = label + tip;
+      if (cur == null) $('msg').textContent = idx ? 'Keep going!' : 'Now you sing!';
+      else $('msg').textContent = cur > 0 ? 'Too high ↓' : 'Too low ↑';
+    }
+    const s = seg(idx);
+    trail.push({ x: s.a + (s.b - s.a) * Math.min(1, held / holdFor()), m: curM });
+    if (trail.length > 600) trail.shift();
+
+    if (held >= holdFor()) noteDone();
+    else if (helpTick(cur, curM, now, tol)) { draw(curM); return; }
+    if (battle && phase === 'listen') { // each turn has a time limit
+      const left = Math.max(0, Math.ceil(TURN - (now - battle.turnStart) / 1000));
+      $('tleft').textContent = left;
+      if (!left) { battleTurnEnd(turnPoints(), 'Time’s up!'); draw(curM); return; }
+    }
+    if (held >= holdFor()) {
+      if (idx < n - 1) { // on to the next note of the melody
+        idx++; held = 0; recent = []; trail.push({ x: 0, m: null });
+        noteStart(now); resetHelp();
+        $('msg').textContent = 'Nice! Next note';
+      } else if (battle) {
+        battleTurnEnd(melodyWin().pts, null, true);
+        curM = seq[n - 1];
+      } else {
+        phase = 'win'; winAt = now; score++; lvDone++;
+        document.body.classList.add('win');
+        if (isWarm()) warmWin();
+        if (!isWarm() && lvDone >= PER_LEVEL && lv() < 5) {
+          opts.lv = String(lv() + 1); lvDone = 0; saveOpts(); lastNote = null; key = null; // new level, new key
+          $('msg').textContent = `Level ${lv() - 1} complete!`;
+          $('sub').textContent = `Next up: Level ${lv()} · ${lv()} notes`;
+          winFor = 2800;
+        } else {
+          $('msg').textContent = n === 1 ? 'You matched it!' : 'You sang it!';
+          $('sub').textContent = seq.map(solf).join(' – ');
+          if (lvDone >= PER_LEVEL) lvDone = 0; // Level 5: keep going
+          winFor = 1600;
+        }
+        const r = melodyWin();
+        $('sub').textContent += ` · +${r.pts}` + (r.mult > 1 ? ` (🔥×${r.mult.toFixed(1)})` : '');
+        winFx(true);
+        updStats();
+        curM = seq[n - 1];
+      }
+    }
+  } else if (phase === 'win') {
+    curM = seq[n - 1];
+    if (now - winAt > winFor) nextRound();
+  }
+  syncAlong(phase === 'listen' ? 'n' + idx + ':' + seq[idx] + ':' + voiceOct : null, () => sustainNote(seq[idx] + 12 * voiceOct));
+
+  draw(curM);
+}
+
+/* ---------- first visit: name, then Find my voice, before the settings ---------- */
+$('wname').addEventListener('input', () => { $('wgo').disabled = !$('wname').value.trim(); });
+$('wname').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('wgo').disabled) $('wgo').click(); });
+$('wgo').addEventListener('click', () => {
+  profile.name = $('wname').value.trim().slice(0, 16); saveProfile(); paintProfileBar();
+  openFind();
+});
+/* ---------- several singers on one phone ----------
+   The current singer lives in the usual keys; everyone else waits in pm-singers until they pick their name. */
+const SINGER_KEYS = ['pm-profile', 'pm-center', 'pm-opts', 'pm-oct'];
+const singers = () => { try { return JSON.parse(localStorage.getItem('pm-singers') || '{}'); } catch { return {}; } };
+function stashSinger() { // put the current singer away, if they have a name
+  if (!profile.name) return;
+  const all = singers(), snap = {};
+  for (const k of SINGER_KEYS) snap[k] = localStorage.getItem(k);
+  all[profile.name.toLowerCase()] = { name: profile.name, snap };
+  localStorage.setItem('pm-singers', JSON.stringify(all));
+}
+function useSinger(id) { // bring a saved singer back and start over as them
+  const all = singers(), s = all[id]; if (!s) return;
+  for (const k of SINGER_KEYS) { if (s.snap[k] == null) localStorage.removeItem(k); else localStorage.setItem(k, s.snap[k]); }
+  delete all[id]; localStorage.setItem('pm-singers', JSON.stringify(all));
+  location.reload();
+}
+$('newsinger').addEventListener('click', () => {
+  const who = profile.name || 'this singer';
+  if (!confirm(`Start with a new singer? ${who}’s points, badges and voice note stay saved on this phone: they can tap their name on the welcome screen to come back.`)) return;
+  try { stashSinger(); for (const k of SINGER_KEYS) localStorage.removeItem(k); } catch {}
+  location.reload();
+});
+function paintSaved() {
+  const all = singers(), ids = Object.keys(all).sort();
+  $('wsaved').hidden = !ids.length;
+  $('wlist').innerHTML = ids.map(id => `<button data-id="${esc(id)}">${esc(all[id].name)}</button>`).join('');
+}
+$('wlist').addEventListener('click', e => { const b = e.target.closest('button'); if (b) useSinger(b.dataset.id); });
+// Typing a saved singer's name brings them back instead of starting a new profile.
+$('wgo').addEventListener('click', e => {
+  const id = $('wname').value.trim().toLowerCase();
+  if (singers()[id]) { e.stopImmediatePropagation(); useSinger(id); }
+}, true);
+paintSaved();
+if (!profile.name || !center) {
+  firstRun = true;
+  if (profile.name) openFind(); // they gave a name before but never finished finding their voice
+  else { show('welcome'); setTimeout(() => $('wname').focus(), 50); }
+} else show('setup');
+}
+</script>
+</body>
+</html>
