@@ -1,0 +1,17 @@
+Sound credits and licenses
+==========================
+
+cello/   Cello section, sustained with vibrato (loud dynamic)
+violin/  Solo violin, arco with vibrato (forte)
+         From VS Chamber Orchestra: Community Edition (VSCO 2 CE)
+         Recorded by Sam Gossner & Simon Dalzell; sample cutting by Elan Hickler/Soundemote
+         License: CC0 1.0 (public domain) - free for any use, including commercial, no attribution required
+         Source: https://github.com/sgossner/VSCO-2-CE
+         Changes: converted to mono AAC (.m4a, 64 kbps); cello files renamed to standard
+         pitch names (the library names them one octave lower, e.g. its "C1" is C2)
+
+piano/   Salamander Grand Piano by Alexander Holm (Yamaha C5)
+         License: CC-BY 3.0 - free for any use, including commercial, with credit
+         https://creativecommons.org/licenses/by/3.0/
+         Files: the MP3 versions published by the Tone.js project
+         (https://tonejs.github.io/audio/salamander/), unchanged
