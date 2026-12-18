@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<!-- Pitch Match © 2026 Austin Snell. All rights reserved. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Austin Snell">
+<meta name="copyright" content="© 2026 Austin Snell. All rights reserved.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1d1a2b">
+<title>Pitch Match · Teacher</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js"></script>
+<style>
+:root{--bg:#1d1a2b;--ink:#fff;--soft:#b9b4d0;--faint:#7d7799;--accent:#ff6b4a;--good:#3ccf7a;--warn:#ffc04d;--bad:#ff8f7a;
+  --panel:#2a263d;--panel2:#332e4a;--line:#3d3857;--chip:rgba(255,255,255,.08)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{border:0;border-radius:12px;min-height:42px;padding:0 16px;font-weight:800;cursor:pointer;background:var(--panel2)}
+button.go{background:var(--accent);color:#fff}
+button.ghost{background:transparent;border:2px solid var(--line)}
+button.link{background:none;min-height:0;padding:0;color:var(--soft);text-decoration:underline;font-weight:700}
+button.danger{background:transparent;border:2px solid var(--bad);color:var(--bad)}
+button:focus-visible,input:focus-visible,select:focus-visible,tr:focus-visible{outline:3px solid #fff;outline-offset:2px}
+input,select{background:var(--bg);border:2px solid var(--line);border-radius:12px;min-height:42px;padding:0 12px}
+a{color:var(--soft)}
+[hidden]{display:none!important}
+header{display:flex;align-items:center;gap:14px;padding:14px 24px;border-bottom:1px solid var(--line)}
+header h1{font-size:22px;margin:0;font-weight:900;flex:1}
+header h1 small{color:var(--soft);font-weight:800;font-size:15px;margin-left:8px}
+#who{color:var(--soft);font-size:14px;display:flex;gap:12px;align-items:center}
+.hint{color:var(--soft);font-size:14px;margin:6px 0 0}
+.err{color:var(--bad);font-size:14px;margin:8px 0 0}
+.err:empty,.hint:empty{display:none}
+
+/* signed out */
+#landing{max-width:620px;margin:60px auto;padding:0 22px}
+#landing h2{font-size:40px;line-height:1.1;margin:0 0 12px;font-weight:900}
+#landing p{color:var(--soft)}
+#landing ul{color:var(--soft);padding-left:20px}
+#landing button{margin-top:16px;font-size:18px;min-height:54px;padding:0 26px}
+
+/* signed in */
+#app{display:grid;grid-template-columns:260px minmax(0,1fr);min-height:calc(100vh - 66px)}
+aside{border-right:1px solid var(--line);padding:18px 16px}
+aside h3,.sec{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:0 0 10px;font-weight:900}
+#classlist button{display:block;width:100%;text-align:left;background:transparent;margin-bottom:4px;font-weight:800}
+#classlist button[aria-current=true]{background:var(--panel2)}
+#classlist small{display:block;color:var(--soft);font-weight:700;font-size:13px;margin-top:-4px;padding-bottom:6px}
+#newclass{display:flex;flex-direction:column;gap:8px;margin-top:18px}
+main{padding:22px 28px 60px;max-width:1180px}
+.empty{color:var(--soft);padding:40px 0}
+
+.chead{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start;justify-content:space-between}
+.chead h2{font-size:32px;margin:0;font-weight:900}
+.codebox{display:flex;gap:16px;align-items:center;background:var(--panel);border-radius:18px;padding:14px 16px}
+.codebox .qr{width:96px;height:96px;background:#fff;border-radius:8px;padding:4px;flex:none}
+.codebox .qr svg{display:block;width:100%;height:100%}
+.code{font-size:30px;font-weight:900;letter-spacing:.12em}
+.codebox .acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:4px}
+.tabs{display:flex;gap:6px;margin:22px 0 16px;border-bottom:1px solid var(--line)}
+.tabs button{background:none;border-radius:0;border-bottom:3px solid transparent;color:var(--soft);padding:0 12px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent)}
+
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--soft);text-align:left;font-weight:900;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th button{background:none;padding:0;min-height:0;color:inherit;font:inherit;letter-spacing:inherit;text-transform:inherit}
+th[aria-sort] button::after{content:" ↓"}th[aria-sort=ascending] button::after{content:" ↑"}
+td{padding:11px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--chip)}
+.who b{display:block}.who small{color:var(--soft)}
+.tag{display:inline-flex;align-items:center;gap:5px;font-weight:800}
+.tag i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.g i{background:var(--good)}.w i{background:var(--warn)}.b i{background:var(--bad)}.n{color:var(--faint)}
+.tablewrap{overflow-x:auto}
+.legend{color:var(--soft);font-size:13px;margin-top:12px}
+
+/* student detail */
+.back{margin-bottom:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin:16px 0 22px}
+.tile{background:var(--panel);border-radius:16px;padding:12px 14px}
+.tile small{display:block;color:var(--soft);font-size:13px;font-weight:800}
+.tile b{font-size:26px;font-weight:900;display:block;margin-top:2px;font-variant-numeric:tabular-nums}
+.tile span{color:var(--soft);font-size:13px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(380px,1fr));gap:16px}
+.card{background:var(--panel);border-radius:18px;padding:16px 18px}
+.card h4{margin:0 0 2px;font-size:16px;font-weight:900}
+.card .sub{color:var(--soft);font-size:13px;margin:0 0 8px}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible}
+.chart text{fill:var(--soft);font-size:11px;font-family:Nunito,system-ui,sans-serif;font-weight:700}
+.tip{position:absolute;pointer-events:none;background:#fff;color:#1d1a2b;border-radius:8px;padding:5px 9px;font-size:13px;font-weight:800;white-space:nowrap;transform:translate(-50%,-110%);box-shadow:0 4px 14px rgba(0,0,0,.3)}
+.lvbars{display:grid;grid-template-columns:auto 1fr auto;gap:8px 10px;align-items:center;font-size:14px}
+.lvbars .t{height:12px;background:var(--bg);border-radius:6px;overflow:hidden}
+.lvbars .t i{display:block;height:100%;background:var(--accent);border-radius:0 4px 4px 0}
+.lvbars .v{color:var(--soft);font-variant-numeric:tabular-nums;text-align:right}
+.alist{display:flex;flex-direction:column;gap:10px}
+.arow{background:var(--panel);border-radius:16px;padding:14px 16px}
+.arow .top{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.arow .top b{font-size:17px;flex:1}
+.arow .meter{height:8px;border-radius:99px;background:var(--bg);margin:10px 0 4px;overflow:hidden}
+.arow .meter i{display:block;height:100%;background:var(--good);border-radius:99px}
+.arow details{margin-top:6px}
+.arow summary{cursor:pointer;color:var(--soft);font-size:14px;font-weight:700}
+.arow .names{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:4px 16px;margin-top:8px;font-size:14px}
+.newa{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end;background:var(--panel);border-radius:16px;padding:14px 16px;margin-bottom:16px}
+.newa label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:800;color:var(--soft)}
+.newa input[type=number]{width:90px}
+.foot{margin-top:40px;color:var(--faint);font-size:13px}
+
+/* projector */
+#big{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;z-index:5;text-align:center;padding:30px}
+#big .qr{width:min(42vh,80vw);height:min(42vh,80vw);background:#fff;border-radius:16px;padding:12px}
+#big .qr svg{width:100%;height:100%;display:block}
+#big .code{font-size:min(12vw,96px)}
+#big p{font-size:22px;color:var(--soft);margin:0}
+
+@media (max-width:820px){
+  #app{grid-template-columns:1fr}
+  aside{border-right:0;border-bottom:1px solid var(--line)}
+  main{padding:18px 16px 50px}
+  header{padding:12px 16px}
+  .charts{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Pitch Match <small>Teacher</small></h1>
+  <div id="who" hidden><span id="whoname"></span><button id="signout" class="link">Sign out</button></div>
+</header>
+
+<section id="landing" hidden>
+  <h2>Your class, in one place</h2>
+  <p>Sign in with your school Google account to create a class. Students join with a code and their practice shows up here:</p>
+  <ul>
+    <li>Minutes practiced, notes matched and accuracy</li>
+    <li>Each student’s progress over time</li>
+    <li>Practice assignments, with who has finished them</li>
+  </ul>
+  <button id="signin" class="go">Sign in with Google</button>
+  <p class="err" id="landerr"></p>
+  <p class="hint">Students only see their own progress. You only see students in classes you create.</p>
+</section>
+
+<div id="app" hidden>
+  <aside>
+    <h3>Your classes</h3>
+    <div id="classlist"></div>
+    <form id="newclass">
+      <input id="ncname" maxlength="40" placeholder="New class name" aria-label="New class name">
+      <button class="go" type="submit">+ Create class</button>
+      <p class="err" id="ncerr"></p>
+    </form>
+  </aside>
+  <main id="main"><p class="empty">Loading…</p></main>
+</div>
+
+<div id="big" hidden></div>
+<div class="tip" id="tip" hidden></div>
+
+<script type="module">
+import { auth, db, signIn, onAuthStateChanged, signOut, doc, getDoc, setDoc, updateDoc, deleteDoc, addDoc, collection, getDocs, query, where,
+  serverTimestamp, dk, daysAgo, why } from './fb.js';
+
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const LV = { any: 'Any level', warm: 'Warm-up', 1: 'Level 1', 2: 'Level 2', 3: 'Level 3', 4: 'Level 4', 5: 'Level 5', slide: 'Slides' };
+const NAMES = ['C', 'C♯', 'D', 'E♭', 'E', 'F', 'F♯', 'G', 'A♭', 'A', 'B♭', 'B'];
+const noteName = m => m ? NAMES[m % 12] + (Math.floor(m / 12) - 1) : '—';
+const CHART_DAYS = 28;
+
+let user = null, classes = [], cur = null; // cur: { cls, members, days: {uid: [..]}, assignments, tab, student, sort }
+
+/* ---------- sign in ---------- */
+$('signin').onclick = async () => { $('landerr').textContent = ''; try { await signIn(); } catch (e) { $('landerr').textContent = why(e); } };
+$('signout').onclick = async () => { await signOut(auth); location.reload(); };
+onAuthStateChanged(auth, async u => {
+  user = u;
+  $('landing').hidden = !!u; $('app').hidden = !u; $('who').hidden = !u;
+  if (!u) return;
+  $('whoname').textContent = u.displayName || u.email;
+  await loadClasses();
+});
+
+/* ---------- classes ---------- */
+async function loadClasses(pick) {
+  try {
+    const s = await getDocs(query(collection(db, 'classes'), where('teacherUid', '==', user.uid)));
+    classes = s.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => a.name.localeCompare(b.name));
+  } catch (e) { $('main').innerHTML = `<p class="err">${esc(why(e))}</p>`; return; }
+  paintClassList();
+  const want = pick || (cur && cur.cls.id) || sessionStorage.getItem('pmt-class');
+  const c = classes.find(x => x.id === want) || classes[0];
+  if (c) openClass(c.id);
+  else $('main').innerHTML = `<div class="empty"><h2 style="color:var(--ink);margin:0 0 8px">Create your first class</h2>Type a name on the left (for example, “3rd Hour Concert Choir”) and you’ll get a code for students to join.</div>`;
+}
+function paintClassList() {
+  $('classlist').innerHTML = classes.map(c => `<button data-id="${c.id}" aria-current="${cur && cur.cls.id === c.id}">${esc(c.name)}</button><small>Code ${esc(c.code)}</small>`).join('')
+    || '<p class="hint" style="margin:0">No classes yet.</p>';
+}
+$('classlist').onclick = e => { const b = e.target.closest('button'); if (b) openClass(b.dataset.id); };
+const ALPHA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const newCode = () => Array.from(crypto.getRandomValues(new Uint32Array(6)), n => ALPHA[n % ALPHA.length]).join('');
+$('newclass').onsubmit = async e => {
+  e.preventDefault();
+  const name = $('ncname').value.trim(); $('ncerr').textContent = '';
+  if (!name) { $('ncerr').textContent = 'Give the class a name.'; return; }
+  try {
+    const teacherName = user.displayName || '';
+    const ref = await addDoc(collection(db, 'classes'), { name, teacherUid: user.uid, teacherName, code: '', created: serverTimestamp() });
+    let code = '';
+    for (let i = 0; i < 5 && !code; i++) { // a fresh code; try again on the rare clash
+      const c = newCode();
+      try { await setDoc(doc(db, 'codes', c), { cid: ref.id, name, teacherName, teacherUid: user.uid }); code = c; } catch {}
+    }
+    if (!code) throw new Error('code');
+    await updateDoc(ref, { code });
+    $('ncname').value = '';
+    await loadClasses(ref.id);
+  } catch (err) { $('ncerr').textContent = why(err); }
+};
+
+async function openClass(id) {
+  const cls = classes.find(c => c.id === id); if (!cls) return;
+  sessionStorage.setItem('pmt-class', id);
+  cur = { cls, members: [], days: {}, assignments: [], tab: cur && cur.cls.id === id ? cur.tab : 'roster', student: null, sort: cur && cur.sort || { k: 'name', dir: 1 } };
+  paintClassList();
+  $('main').innerHTML = header() + `<p class="empty">Loading students…</p>`;
+  try {
+    const [m, a] = await Promise.all([getDocs(collection(db, 'classes', id, 'members')), getDocs(collection(db, 'classes', id, 'assignments'))]);
+    cur.members = m.docs.map(d => ({ uid: d.id, ...d.data() }));
+    cur.assignments = a.docs.map(d => ({ id: d.id, ...d.data() })).sort((x, y) => y.due.localeCompare(x.due));
+    const since = [dk(daysAgo(CHART_DAYS - 1)), ...cur.assignments.map(x => x.start)].sort()[0];
+    await Promise.all(cur.members.map(async s => {
+      const d = await getDocs(query(collection(db, 'classes', id, 'members', s.uid, 'days'), where('date', '>=', since)));
+      cur.days[s.uid] = d.docs.map(x => x.data());
+    }));
+  } catch (e) { $('main').innerHTML = header() + `<p class="err">${esc(why(e))}</p>`; return; }
+  paint();
+}
+
+/* ---------- numbers for one student ---------- */
+function stats(s) {
+  const days = cur.days[s.uid] || [], w0 = dk(daysAgo(6)), m0 = dk(daysAgo(CHART_DAYS - 1));
+  const sum = (from, f) => days.filter(d => d.date >= from).reduce((a, d) => a + (f(d) || 0), 0);
+  const notes7 = sum(w0, d => d.notes), cents7 = sum(w0, d => d.cents);
+  const notes28 = sum(m0, d => d.notes), cents28 = sum(m0, d => d.cents);
+  const last = s.lastPractice ? s.lastPractice.toDate() : null;
+  return {
+    week: Math.round(sum(w0, d => d.sec) / 60), month: Math.round(sum(m0, d => d.sec) / 60),
+    notes7, acc7: notes7 >= 3 ? cents7 / notes7 : null, acc28: notes28 >= 3 ? cents28 / notes28 : null,
+    active28: days.filter(d => d.date >= m0 && d.sec >= 30).length, last, level: s.open || 1, xp: s.xp || 0,
+    asg: cur.assignments.filter(a => a.due >= dk()).map(a => done(s, a) >= a.minutes)
+  };
+}
+function done(s, a) { // minutes toward one assignment
+  let sec = 0;
+  for (const d of cur.days[s.uid] || []) if (d.date >= a.start && d.date <= a.due) sec += a.level === 'any' ? (d.sec || 0) : ((d.lv || {})[a.level] || 0);
+  return Math.floor(sec / 60);
+}
+const accTag = c => c == null ? '<span class="n">—</span>'
+  : c <= 20 ? `<span class="tag g"><i></i>${Math.round(c)}¢ · close</span>`
+  : c <= 35 ? `<span class="tag w"><i></i>${Math.round(c)}¢ · getting there</span>`
+  : `<span class="tag b"><i></i>${Math.round(c)}¢ · keep working</span>`;
+function ago(t) {
+  if (!t) return '<span class="n">Not yet</span>';
+  const days = Math.round((daysAgo(0) - new Date(t.getFullYear(), t.getMonth(), t.getDate(), 12)) / 864e5);
+  return days <= 0 ? 'Today' : days === 1 ? 'Yesterday' : days < 14 ? `${days} days ago` : t.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+const fmtDay = k => new Date(k + 'T12:00').toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+
+/* ---------- painting ---------- */
+const joinUrl = () => new URL('./?code=' + cur.cls.code, location.href).href;
+function qrSvg(text) {
+  if (!window.qrcode) return '';
+  const q = qrcode(0, 'M'); q.addData(text); q.make();
+  const n = q.getModuleCount(); let p = '';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) p += `M${c} ${r}h1v1h-1z`;
+  return `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="QR code to join"><path d="${p}" fill="#000"/></svg>`;
+}
+function header() {
+  const c = cur.cls;
+  return `<div class="chead"><div><h2>${esc(c.name)}</h2><p class="hint">${cur.members.length ? cur.members.length + (cur.members.length === 1 ? ' student' : ' students') : ''}</p></div>
+    <div class="codebox"><div class="qr">${qrSvg(joinUrl())}</div><div><small class="hint" style="margin:0">Class code</small><div class="code">${esc(c.code)}</div>
+    <div class="acts"><button class="link" data-act="copy">Copy join link</button><button class="link" data-act="big">Show on projector</button></div></div></div></div>`;
+}
+function paint() {
+  const t = cur.tab;
+  let body = '';
+  if (cur.student) body = studentView(cur.members.find(m => m.uid === cur.student));
+  else body = `<div class="tabs" role="tablist"><button role="tab" data-tab="roster" aria-selected="${t === 'roster'}">Students</button><button role="tab" data-tab="asg" aria-selected="${t === 'asg'}">Assignments</button></div>` +
+    (t === 'roster' ? roster() : assignmentsView()) +
+    `<p class="foot"><button class="link" data-act="delclass">Delete this class</button></p>`;
+  $('main').innerHTML = (cur.student ? '' : header()) + body;
+  if (cur.student) drawCharts();
+}
+
+function roster() {
+  if (!cur.members.length) return `<div class="empty">No students yet. Show the code or QR code above: students tap <b>Join your class</b> in Pitch Match, sign in with their school Google account and enter the code.</div>`;
+  const rows = cur.members.map(s => ({ s, st: stats(s) }));
+  const k = cur.sort.k, dir = cur.sort.dir;
+  const val = r => k === 'name' ? (r.s.name || '').toLowerCase() : k === 'last' ? (r.st.last ? +r.st.last : 0) : k === 'acc' ? (r.st.acc7 ?? 999) : r.st[k];
+  rows.sort((a, b) => (val(a) > val(b) ? 1 : val(a) < val(b) ? -1 : 0) * dir);
+  const nA = cur.assignments.filter(a => a.due >= dk()).length;
+  const th = (key, label, num) => `<th class="${num ? 'num' : ''}" ${k === key ? `aria-sort="${dir > 0 ? 'ascending' : 'descending'}"` : ''}><button data-sort="${key}">${label}</button></th>`;
+  return `<div class="tablewrap"><table><thead><tr>${th('name', 'Student')}${th('last', 'Last practiced')}${th('week', 'This week', 1)}${th('month', 'Last 4 weeks', 1)}${th('acc', 'Accuracy (7 days)')}${th('notes7', 'Notes (7 days)', 1)}${th('level', 'Level', 1)}${nA ? '<th class="num">Assignments</th>' : ''}</tr></thead><tbody>` +
+    rows.map(({ s, st }) => `<tr tabindex="0" data-uid="${s.uid}"><td class="who"><b>${esc(s.name || 'Student')}</b><small>${esc(s.email)}</small></td><td>${ago(st.last)}</td>` +
+      `<td class="num">${st.week} min</td><td class="num">${st.month} min</td><td>${accTag(st.acc7)}</td><td class="num">${st.notes7}</td><td class="num">${st.level}</td>` +
+      (nA ? `<td class="num">${st.asg.filter(Boolean).length} of ${nA} done</td>` : '') + `</tr>`).join('') +
+    `</tbody></table></div><p class="legend">Accuracy is how far off the singer was, on average, while holding matched notes (100¢ = one half step). Lower is better: under 20¢ is close, 20–35¢ is getting there. Practice time counts minutes in the game while singing. Click a student for details.</p>`;
+}
+
+function studentView(s) {
+  if (!s) { cur.student = null; return roster(); }
+  const st = stats(s), days = cur.days[s.uid] || [], m0 = dk(daysAgo(CHART_DAYS - 1));
+  const lvSec = {}; for (const d of days) if (d.date >= m0) for (const k in d.lv || {}) lvSec[k] = (lvSec[k] || 0) + d.lv[k];
+  const maxLv = Math.max(60, ...Object.values(lvSec));
+  const lv = ['warm', '1', '2', '3', '4', '5', 'slide'].map(k => `<span>${LV[k]}</span><div class="t"><i style="width:${100 * (lvSec[k] || 0) / maxLv}%"></i></div><span class="v">${Math.round((lvSec[k] || 0) / 60)} min</span>`).join('');
+  const asg = cur.assignments.map(a => { const m = done(s, a); return `<div class="arow"><div class="top"><b>${a.minutes} min · ${LV[a.level]}</b><span class="hint" style="margin:0">${fmtDay(a.start)} – ${fmtDay(a.due)}</span><span class="tag ${m >= a.minutes ? 'g' : a.due < dk() ? 'b' : 'w'}"><i></i>${m >= a.minutes ? 'Done' : `${m} of ${a.minutes} min`}</span></div></div>`; }).join('');
+  return `<button class="ghost back" data-act="back">← ${esc(cur.cls.name)}</button>
+    <h2 style="font-size:30px;margin:0;font-weight:900">${esc(s.name || 'Student')}</h2><p class="hint">${esc(s.email)}${s.title ? ' · ' + esc(s.title) : ''}</p>
+    <div class="tiles">
+      <div class="tile"><small>This week</small><b>${st.week}</b><span>minutes</span></div>
+      <div class="tile"><small>Last 4 weeks</small><b>${st.month}</b><span>minutes · ${st.active28} days</span></div>
+      <div class="tile"><small>Accuracy (7 days)</small><b>${st.acc7 == null ? '—' : Math.round(st.acc7) + '¢'}</b><span>${st.acc7 == null ? 'not enough notes yet' : 'average off · lower is better'}</span></div>
+      <div class="tile"><small>Notes matched</small><b>${st.notes7}</b><span>this week · ${s.notes || 0} all time</span></div>
+      <div class="tile"><small>Highest level</small><b>${st.level}</b><span>of 5 unlocked</span></div>
+      <div class="tile"><small>Talking note</small><b>${noteName(s.center)}</b><span>from Find my voice</span></div>
+      <div class="tile"><small>Points</small><b>${(s.xp || 0).toLocaleString()}</b><span>${s.ach || 0} badges</span></div>
+    </div>
+    <div class="charts">
+      <div class="card"><h4>Practice per day</h4><p class="sub">Minutes, last 4 weeks</p><div class="chart" id="ch1"></div></div>
+      <div class="card"><h4>Accuracy per day</h4><p class="sub">Average cents off on matched notes · lower is better</p><div class="chart" id="ch2"></div></div>
+      <div class="card"><h4>Time on each level</h4><p class="sub">Last 4 weeks</p><div class="lvbars">${lv}</div></div>
+    </div>
+    ${cur.assignments.length ? `<h3 class="sec" style="margin-top:26px">Assignments</h3><div class="alist">${asg}</div>` : ''}
+    <p class="foot"><button class="danger" data-act="remove" data-uid="${s.uid}">Remove from class</button></p>`;
+}
+
+/* ---------- charts (one series each, drawn as SVG, with a hover readout) ---------- */
+function drawCharts() {
+  const s = cur.members.find(m => m.uid === cur.student), byDay = {};
+  for (const d of cur.days[s.uid] || []) byDay[d.date] = d;
+  const keys = Array.from({ length: CHART_DAYS }, (_, i) => dk(daysAgo(CHART_DAYS - 1 - i)));
+  const mins = keys.map(k => Math.round((byDay[k] ? byDay[k].sec : 0) / 6) / 10);
+  const acc = keys.map(k => byDay[k] && byDay[k].notes ? byDay[k].cents / byDay[k].notes : null);
+  barChart($('ch1'), keys, mins, v => `${v} min`);
+  lineChart($('ch2'), keys, acc, v => `${Math.round(v)}¢ off`);
+}
+const W = 560, H = 200, L = 34, R = 8, T = 10, B = 26;
+function niceMax(v) { const s = [10, 20, 30, 40, 60, 80, 100, 120, 160, 200, 240]; return s.find(x => x >= v) || Math.ceil(v / 60) * 60; }
+function axes(keys, max, unit) {
+  const y = v => T + (H - T - B) * (1 - v / max), ticks = [0, max / 2, max];
+  let g = ticks.map(t => `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)" stroke-width="1"/><text x="${L - 6}" y="${y(t) + 4}" text-anchor="end">${Math.round(t)}${unit}</text>`).join('');
+  const step = (W - L - R) / keys.length;
+  keys.forEach((k, i) => { if (i % 7 === 0 || i === keys.length - 1) g += `<text x="${L + step * (i + .5)}" y="${H - 6}" text-anchor="middle">${new Date(k + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })}</text>`; });
+  return { g, y, step };
+}
+function hover(el, keys, vals, fmt, xOf, yOf) {
+  const tip = $('tip');
+  el.querySelectorAll('[data-i]').forEach(r => {
+    const show = () => { const i = +r.dataset.i, box = el.getBoundingClientRect(), k = box.width / W;
+      tip.hidden = false; tip.textContent = `${fmtDay(keys[i])} · ${vals[i] == null ? 'no notes' : fmt(vals[i])}`;
+      tip.style.left = (box.left + scrollX + xOf(i) * k) + 'px'; tip.style.top = (box.top + scrollY + yOf(i) * k) + 'px'; };
+    r.addEventListener('mouseenter', show); r.addEventListener('focus', show);
+    r.addEventListener('mouseleave', () => { tip.hidden = true; }); r.addEventListener('blur', () => { tip.hidden = true; });
+  });
+}
+function barChart(el, keys, vals, fmt) {
+  const max = niceMax(Math.max(5, ...vals)), { g, y, step } = axes(keys, max, ''), bw = Math.max(3, step - 2);
+  let bars = '', hits = '';
+  vals.forEach((v, i) => {
+    const x = L + step * i + (step - bw) / 2, top = y(v), base = y(0);
+    if (v > 0) { const h = Math.max(2, base - top), r = Math.min(4, bw / 2, h);
+      bars += `<path d="M${x} ${base}V${base - h + r}q0 -${r} ${r} -${r}h${bw - 2 * r}q${r} 0 ${r} ${r}V${base}z" fill="var(--accent)"/>`; }
+    hits += `<rect data-i="${i}" tabindex="0" x="${L + step * i}" y="${T}" width="${step}" height="${H - T - B}" fill="transparent"/>`;
+  });
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Minutes practiced per day">${g}${bars}${hits}</svg>`;
+  hover(el, keys, vals, fmt, i => L + step * (i + .5), i => y(vals[i]));
+}
+function lineChart(el, keys, vals, fmt) {
+  const have = vals.filter(v => v != null);
+  if (!have.length) { el.innerHTML = '<p class="hint">No matched notes in the last 4 weeks.</p>'; return; }
+  const max = niceMax(Math.max(40, ...have)), { g, y, step } = axes(keys, max, '¢'), x = i => L + step * (i + .5);
+  let d = '', dots = '', hits = '', pen = false;
+  vals.forEach((v, i) => { if (v == null) return; d += `${pen ? 'L' : 'M'}${x(i)} ${y(v)}`; pen = true; // days without singing are skipped, not dropped to zero
+    dots += `<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="var(--accent)" stroke="var(--panel)" stroke-width="2"/>`; });
+  vals.forEach((v, i) => { hits += `<rect data-i="${i}" tabindex="${v == null ? -1 : 0}" x="${L + step * i}" y="${T}" width="${step}" height="${H - T - B}" fill="transparent"/>`; });
+  const close = `<line x1="${L}" x2="${W - R}" y1="${y(20)}" y2="${y(20)}" stroke="var(--good)" stroke-dasharray="4 4" stroke-width="1.5"/><text x="${L + 4}" y="${y(20) - 5}">20¢ = close</text>`;
+  el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Average cents off per day">${g}${close}<path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2"/>${dots}${hits}</svg>`;
+  hover(el, keys, vals, fmt, x, i => y(vals[i] ?? 0));
+}
+
+/* ---------- assignments ---------- */
+function assignmentsView() {
+  const t = dk(), wk = dk(new Date(Date.now() + 6 * 864e5));
+  const form = `<form class="newa" id="newa">
+    <label>Practice<input type="number" id="am" min="1" max="600" value="20"></label><span style="padding-bottom:10px;font-weight:800">minutes on</span>
+    <label>Level<select id="al">${Object.entries(LV).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
+    <label>From<input type="date" id="as" value="${t}"></label>
+    <label>Due<input type="date" id="ad" value="${wk}"></label>
+    <button class="go" type="submit">Add assignment</button><p class="err" id="aerr" style="flex-basis:100%"></p></form>`;
+  const n = cur.members.length;
+  const list = cur.assignments.map(a => {
+    const done_ = cur.members.filter(s => done(s, a) >= a.minutes), open = a.due >= t;
+    const names = cur.members.map(s => ({ s, m: done(s, a) })).sort((x, y) => y.m - x.m)
+      .map(({ s, m }) => `<span>${m >= a.minutes ? '✅' : '◻️'} ${esc(s.name || 'Student')} <span class="hint" style="display:inline">${Math.min(m, a.minutes)}/${a.minutes}</span></span>`).join('');
+    return `<div class="arow"><div class="top"><b>${a.minutes} min · ${LV[a.level]}</b><span class="hint" style="margin:0">${fmtDay(a.start)} – ${fmtDay(a.due)}${open ? '' : ' · ended'}</span>
+      <button class="link" data-act="dela" data-id="${a.id}">Delete</button></div>
+      <div class="meter"><i style="width:${n ? 100 * done_.length / n : 0}%"></i></div><span class="hint">${done_.length} of ${n} students done</span>
+      ${n ? `<details><summary>Who’s done</summary><div class="names">${names}</div></details>` : ''}</div>`;
+  }).join('');
+  return form + (list ? `<div class="alist">${list}</div>` : '<p class="empty">No assignments yet. Students see assignments on their settings screen with a progress bar.</p>');
+}
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'newa') return;
+  e.preventDefault();
+  const minutes = Math.round(+$('am').value), level = $('al').value, start = $('as').value, due = $('ad').value;
+  if (!(minutes > 0) || !start || !due || due < start) { $('aerr').textContent = 'Check the minutes and dates (the due date can’t be before the start).'; return; }
+  try {
+    const ref = await addDoc(collection(db, 'classes', cur.cls.id, 'assignments'), { minutes, level, start, due, created: serverTimestamp() });
+    cur.assignments.unshift({ id: ref.id, minutes, level, start, due });
+    if (start < dk(daysAgo(CHART_DAYS - 1))) return openClass(cur.cls.id); // needs older practice days
+    paint();
+  } catch (err) { $('aerr').textContent = why(err); }
+});
+
+/* ---------- clicks ---------- */
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act],[data-tab],[data-sort],tr[data-uid]'); if (!b || !cur) return;
+  if (b.dataset.tab) { cur.tab = b.dataset.tab; paint(); }
+  else if (b.dataset.sort) { const k = b.dataset.sort; cur.sort = { k, dir: cur.sort.k === k ? -cur.sort.dir : (k === 'name' ? 1 : -1) }; paint(); }
+  else if (b.dataset.uid && b.tagName === 'TR') { cur.student = b.dataset.uid; paint(); scrollTo(0, 0); }
+  else if (b.dataset.act === 'back') { cur.student = null; $('tip').hidden = true; paint(); }
+  else if (b.dataset.act === 'copy') { try { await navigator.clipboard.writeText(joinUrl()); b.textContent = 'Copied!'; } catch { prompt('Copy this link:', joinUrl()); } }
+  else if (b.dataset.act === 'big') {
+    $('big').innerHTML = `<p>Open Pitch Match, tap <b>Join your class</b>, or scan:</p><div class="qr">${qrSvg(joinUrl())}</div><div class="code">${esc(cur.cls.code)}</div><button class="ghost" data-close>Close</button>`;
+    $('big').hidden = false;
+  }
+  else if (b.dataset.act === 'dela') {
+    if (!confirm('Delete this assignment? Students’ practice time is kept.')) return;
+    await deleteDoc(doc(db, 'classes', cur.cls.id, 'assignments', b.dataset.id)).catch(err => alert(why(err)));
+    cur.assignments = cur.assignments.filter(a => a.id !== b.dataset.id); paint();
+  }
+  else if (b.dataset.act === 'remove') {
+    const s = cur.members.find(m => m.uid === b.dataset.uid);
+    if (!confirm(`Remove ${s.name || 'this student'} from ${cur.cls.name}? Their practice records for this class are deleted. Their own points and progress stay in their account.`)) return;
+    try { await removeStudent(cur.cls.id, s.uid); cur.members = cur.members.filter(m => m.uid !== s.uid); cur.student = null; paint(); } catch (err) { alert(why(err)); }
+  }
+  else if (b.dataset.act === 'delclass') {
+    const c = cur.cls;
+    if (prompt(`This deletes ${c.name}, its assignments and every student’s practice records for it. Students keep their own points and progress.\n\nType DELETE to confirm:`) !== 'DELETE') return;
+    try {
+      for (const m of cur.members) await removeStudent(c.id, m.uid);
+      for (const a of cur.assignments) await deleteDoc(doc(db, 'classes', c.id, 'assignments', a.id));
+      await deleteDoc(doc(db, 'codes', c.code)).catch(() => {});
+      await deleteDoc(doc(db, 'classes', c.id));
+      cur = null; sessionStorage.removeItem('pmt-class'); await loadClasses();
+    } catch (err) { alert(why(err)); }
+  }
+});
+$('big').addEventListener('click', e => { if (e.target.closest('[data-close]')) $('big').hidden = true; });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') $('big').hidden = true;
+  if (e.key === 'Enter' && e.target.matches('tr[data-uid]')) e.target.click();
+});
+async function removeStudent(cid, uid) {
+  const d = await getDocs(collection(db, 'classes', cid, 'members', uid, 'days'));
+  for (const x of d.docs) await deleteDoc(x.ref);
+  await deleteDoc(doc(db, 'classes', cid, 'members', uid));
+}
+</script>
+<p class="foot" style="text-align:center;padding:0 0 24px">© 2026 Austin Snell. All rights reserved. · <a href="./">Open Pitch Match</a></p>
+</body>
+</html>

@@ -58,6 +58,22 @@ label{display:block;font-weight:800;margin:18px 0 8px}
 .hint{font-size:14px;color:var(--soft);margin:6px 2px 0}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px}
 .row label{margin:0}
+/* settings as drop-downs: the row shows the current choice; tap to open the options */
+.ddh{font-weight:900;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--soft);margin:22px 2px 8px}
+.dd{background:var(--panel);border-radius:16px;margin-top:8px}
+.dd summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:54px;padding:0 16px;cursor:pointer;border-radius:16px;font-weight:800}
+.dd summary::-webkit-details-marker{display:none}
+.dd summary:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.ddl{flex:1}
+.ddv{font-weight:700;color:var(--soft);font-size:15px;text-align:right}
+.dd summary::after{content:"";width:9px;height:9px;border:solid var(--soft);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translateY(-3px);transition:transform .2s;flex:none;margin-left:4px}
+.dd[open] summary::after{transform:rotate(-135deg) translateY(-1px)}
+.ddb{padding:2px 12px 16px}
+.dd .seg{background:var(--bg)}
+.ddb label{margin-top:14px}
+.ddb .row:first-child{margin-top:6px}
+body[data-theme=light] .dd{background:#fff;box-shadow:0 2px 10px rgba(60,40,140,.08)}
+body[data-theme=light] .dd .seg{background:var(--panel)}
 .sw{appearance:none;width:56px;height:32px;border-radius:99px;background:var(--track);position:relative;flex:none;cursor:pointer;margin:0}
 .sw::after{content:"";position:absolute;top:4px;left:4px;width:24px;height:24px;border-radius:50%;background:var(--soft);transition:.2s}
 .sw:checked{background:var(--accent)}.sw:checked::after{left:28px;background:#fff}
@@ -77,6 +93,9 @@ body.win #hearbtn{background:rgba(0,0,0,.15);color:#fff}
 #dots i.on{background:var(--good)}
 body.win #dots i.on{background:#fff}
 .seg button:disabled{opacity:.45}
+.seg button.locked{opacity:.5}
+.seg button.locked::after{content:" 🔒";font-size:12px}
+#l-stage{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 #findbtn{width:100%;margin-top:8px;background:transparent;border:2px solid var(--accent);color:var(--ink)}
 
 /* find my voice */
@@ -95,6 +114,24 @@ body.win #dots i.on{background:#fff}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:20px}
 .two button{min-height:56px;font-size:18px}
 #err{color:var(--err);margin-top:14px;font-weight:700}
+.classbox{margin-top:12px;background:var(--panel);border-radius:16px;padding:12px 14px;font-size:15px}
+.classbox .ghost{margin-top:0}
+.cbtop{display:flex;align-items:center;gap:10px;justify-content:space-between;color:var(--soft);font-size:14px}
+.cbtop b{color:var(--ink)}
+.linkbtn{background:none;min-height:32px;padding:0 4px;color:var(--soft);text-decoration:underline;font-weight:700;font-size:14px}
+.cbclass{font-weight:800;margin:8px 0 2px}
+.asg{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:var(--bg)}
+.asg .at{display:flex;justify-content:space-between;gap:8px;font-weight:800;font-size:14px}
+.asg .at span{color:var(--soft);font-weight:700}
+.asg .bar{height:8px;border-radius:99px;background:var(--track);margin-top:7px;overflow:hidden}
+.asg .bar i{display:block;height:100%;border-radius:99px;background:var(--accent)}
+.asg.done .bar i{background:var(--good)}
+.cbjoin{display:flex;gap:8px;margin-top:10px}
+.cbjoin input{flex:1;min-width:0;min-height:44px;border-radius:12px;border:2px solid var(--track);background:var(--bg);color:var(--ink);font:inherit;font-weight:800;padding:0 12px;text-transform:uppercase;letter-spacing:.08em}
+.cbjoin button{min-height:44px}
+.classbox .hint:empty{display:none}
+body[data-theme=light] .classbox{background:#fff;box-shadow:0 2px 10px rgba(60,40,140,.08)}
+.tlink{text-align:center;font-size:14px;margin:14px 0 0}.tlink a{color:var(--soft)}
 .copy{font-size:13px;color:var(--soft);text-align:center;margin:18px 0 6px;opacity:.85}
 .tips{font-size:14px;color:var(--soft);margin-top:22px;padding-left:18px}
 
@@ -114,6 +151,47 @@ body.win #sub,body.win header .stat{color:#fff}
 body.win #alongbtn[aria-pressed=false]{background:rgba(0,0,0,.15);color:#fff}
 footer{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:10px 14px 14px}
 footer button{min-height:56px;font-size:18px}
+
+.keys{display:none}
+
+/* Wide screens (computers, tablets held sideways): settings in three columns, a roomier game screen. */
+@media (min-width:980px) and (min-aspect-ratio:1/1){
+  #setup .wrap{max-width:1280px;padding:36px 40px 48px;display:grid;gap:22px 28px;align-items:start;
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+    grid-template-areas:"intro b" "a b" "go b"}
+  @media (min-width:1280px){
+    #setup .wrap{grid-template-columns:minmax(300px,360px) minmax(0,1fr) minmax(0,1fr);grid-template-areas:"intro a b" "go a b"}
+  }
+  .c-intro{grid-area:intro}.c-a{grid-area:a}.c-b{grid-area:b}.c-go{grid-area:go}
+  .card{background:var(--panel);border-radius:20px;padding:6px 22px 22px}
+  .card .seg{background:var(--bg)}
+  .card .dd{background:var(--bg)}
+  .card .dd .seg{background:var(--panel)}
+  .c-b .ddh{margin-top:20px}
+  body[data-theme=light] .card{background:rgba(255,255,255,.6);box-shadow:0 4px 20px rgba(60,40,140,.08)}
+  body[data-theme=light] .card .seg{background:#fff}
+  h1{font-size:52px}
+  #start{margin-top:4px}
+  .tips{margin-top:16px}
+  #find .wrap,#welcome .wrap,.page .wrap{max-width:560px}
+  header{padding:14px 28px}
+  header .stat b{font-size:24px}
+  #msg{font-size:52px;top:22px}
+  #sub{top:88px;font-size:20px}
+  footer{max-width:760px;width:100%;margin:0 auto;padding:12px 28px 6px}
+  #alongbtn{right:28px;bottom:16px}#hearbtn{left:28px;bottom:16px}
+  html[data-device=computer] .keys{display:block;grid-column:1/-1;text-align:center;margin:2px 0 4px;font-size:13px;color:var(--soft)}
+  .keys kbd{font:inherit;font-weight:800;background:var(--chip);border-radius:6px;padding:1px 7px}
+}
+/* Phones held sideways: very little height, so tighten the game screen. */
+@media (max-height:500px) and (min-aspect-ratio:1/1){
+  header{padding:4px 12px}
+  #msg{font-size:26px;top:6px}
+  #sub{top:40px;font-size:14px}
+  footer{padding:4px 12px 6px}
+  footer button{min-height:42px;font-size:16px}
+  #alongbtn,#hearbtn{min-height:32px;bottom:6px}
+}
 
 /* profile bar, locker, battle */
 [hidden]{display:none!important}
@@ -250,6 +328,8 @@ body[data-theme].win:not([data-theme=light]){background:var(--good)}
     <input type="text" id="wname" maxlength="16" autocomplete="off" autocapitalize="words" placeholder="Your name" aria-label="Your name">
     <button id="wgo" class="go" disabled>Next →</button>
     <p class="hint">Next, you’ll read one sentence out loud so the game can find the notes that fit your voice.</p>
+    <button id="wclass" class="ghost" hidden>🏫 In a class? Sign in with Google</button>
+    <p class="hint" id="wclassmsg" hidden></p>
     <div id="wsaved" hidden>
       <p class="hint">Played on this phone before? Tap your name:</p>
       <div id="wlist" class="wlist"></div>
@@ -260,6 +340,7 @@ body[data-theme].win:not([data-theme=light]){background:var(--good)}
 
 <section id="setup" class="screen">
 <div class="wrap">
+ <div class="c-intro">
   <svg class="staff" viewBox="0 0 420 110" aria-hidden="true">
     <g style="stroke:var(--staff)" stroke-width="2">
       <line x1="0" y1="20" x2="420" y2="20"/><line x1="0" y1="38" x2="420" y2="38"/><line x1="0" y1="56" x2="420" y2="56"/><line x1="0" y1="74" x2="420" y2="74"/><line x1="0" y1="92" x2="420" y2="92"/>
@@ -272,7 +353,10 @@ body[data-theme].win:not([data-theme=light]){background:var(--good)}
   <p class="lead">Listen to the tone, then sing it. Slide your voice until the dot sits on the line.</p>
 
   <button id="lockerbtn" class="profile"><span id="pdot" class="pdot">●</span><span class="pinfo"><b id="pname">Set up your locker</b><small id="prank">🥉 Bronze</small></span><span class="pgo">🎒 Locker ›</span></button>
+  <div id="classbox" class="classbox" hidden></div>
+ </div>
 
+ <div class="c-a card">
   <label id="l-voice">My voice</label>
   <div class="seg four" role="group" aria-labelledby="l-voice" data-k="voice">
     <button data-v="me" id="mebtn">My voice<br><small id="mesub">Not found yet</small></button>
@@ -299,7 +383,13 @@ body[data-theme].win:not([data-theme=light]){background:var(--good)}
   </div>
   <p class="hint" id="lvhint"></p>
 
-  <label id="l-lvl">Tuning Strictness</label>
+ </div>
+
+ <div class="c-b card">
+  <p class="ddh">Settings</p>
+  <details class="dd" name="set" id="dd-level">
+   <summary><span class="ddl" id="l-lvl">Tuning strictness</span><b class="ddv" id="v-level"></b></summary>
+   <div class="ddb">
   <div class="seg quad" role="group" aria-labelledby="l-lvl" data-k="level">
     <button data-v="75">Beginner</button>
     <button data-v="50">Lenient</button>
@@ -307,23 +397,34 @@ body[data-theme].win:not([data-theme=light]){background:var(--good)}
     <button data-v="25">Strict</button>
   </div>
   <p class="hint" id="lvlhint"></p>
-
-  <label id="l-sound">Tone sound</label>
+   </div>
+  </details>
+  <details class="dd" name="set" id="dd-sound">
+   <summary><span class="ddl" id="l-sound">Tone sound</span><b class="ddv" id="v-sound"></b></summary>
+   <div class="ddb">
   <div class="seg" role="group" aria-labelledby="l-sound" data-k="sound">
-    <button data-v="sine">Pure</button>
     <button data-v="strings">Strings</button>
     <button data-v="piano">Piano</button>
+    <button data-v="sine">Pure</button>
   </div>
   <p class="hint" id="soundhint"></p>
-
-  <label id="l-jump">Jump between notes</label>
+   </div>
+  </details>
+  <details class="dd" name="set" id="dd-jump">
+   <summary><span class="ddl" id="l-jump">Jump between notes</span><b class="ddv" id="v-jump"></b></summary>
+   <div class="ddb">
   <div class="seg" role="group" aria-labelledby="l-jump" data-k="jump">
     <button data-v="2">Small step</button>
     <button data-v="5">Medium</button>
     <button data-v="12">Anywhere</button>
   </div>
+  <p class="hint">How far apart the notes can be. Small steps are easiest.</p>
+   </div>
+  </details>
 
-  <label id="l-view">Show notes as</label>
+  <details class="dd" name="set" id="dd-view">
+   <summary><span class="ddl" id="l-view">Show notes as</span><b class="ddv" id="v-view"></b></summary>
+   <div class="ddb">
   <div class="seg two" role="group" aria-labelledby="l-view" data-k="view">
     <button data-v="lines">〰 Lines</button>
     <button data-v="staff">🎼 Sheet music</button>
@@ -338,7 +439,12 @@ body[data-theme].win:not([data-theme=light]){background:var(--good)}
     </div>
   </div>
   <p class="hint" id="viewhint"></p>
+   </div>
+  </details>
 
+  <details class="dd" name="set" id="dd-help">
+   <summary><span class="ddl" id="l-help">Helpers</span><b class="ddv" id="v-help"></b></summary>
+   <div class="ddb">
   <div class="row">
     <label for="oct">Count any octave as a match</label>
     <input type="checkbox" id="oct" class="sw" checked>
@@ -356,18 +462,24 @@ body[data-theme].win:not([data-theme=light]){background:var(--good)}
     <input type="checkbox" id="helpsw" class="sw" checked>
   </div>
   <p class="hint">When a singer is stuck: plays a slide from their voice to the note, offers “👂 Hear me” to compare, and plays the tone in their octave.</p>
+   </div>
+  </details>
+ </div>
 
+ <div class="c-go">
   <button id="start" class="go">Start</button>
   <button id="battlebtn" class="ghost">⚔️ Battle · pass the phone</button>
   <button id="newsinger" class="ghost">👥 New singer / switch singer</button>
   <div id="err" role="alert"></div>
   <ul class="tips">
-    <li>Turn the volume up. On iPhone, flip off silent mode.</li>
+    <li id="tipvol">Turn the volume up. On iPhone, flip off silent mode.</li>
     <li>Allow the microphone when asked.</li>
     <li>Sing on “loo” or “ah” and hold the note steady.</li>
     <li>Piano sound: Salamander Grand Piano by Alexander Holm (CC-BY 3.0). Strings sound: VS Chamber Orchestra Community Edition (public domain).</li>
   </ul>
+  <p class="tlink"><a href="teacher.html">Teacher? Open the class dashboard ›</a></p>
   <p class="copy">© 2026 Austin Snell. All rights reserved.</p>
+ </div>
 </div>
 </section>
 
@@ -416,6 +528,7 @@ body[data-theme].win:not([data-theme=light]){background:var(--good)}
   <footer>
     <button id="replay" class="go">Hear it again</button>
     <button id="skip">New note</button>
+    <p id="keys" class="keys">Keys: <kbd>Space</kbd> hear it again · <kbd>N</kbd> next · <kbd>H</kbd> hear me · <kbd>P</kbd> play along · <kbd>Esc</kbd> settings</p>
   </footer>
 </section>
 
@@ -524,6 +637,19 @@ body[data-theme].win:not([data-theme=light]){background:var(--good)}
 <script>
 {
 const $ = id => document.getElementById(id);
+/* ---------- what kind of device is this? ----------
+   Phones and tablets have touch screens; computers have a mouse or trackpad. Screen size decides the layout
+   (CSS above); the device type decides the words ("Tap" or "Click") and turns on keyboard shortcuts. */
+function deviceType() {
+  const touch = matchMedia('(pointer:coarse)').matches, mouse = matchMedia('(pointer:fine) and (hover:hover)').matches;
+  const small = Math.min(screen.width, screen.height);
+  if (mouse && !touch) return 'computer';
+  return small < 600 ? 'phone' : 'tablet';
+}
+const DEVICE = deviceType();
+document.documentElement.dataset.device = DEVICE;
+const TAP = DEVICE === 'computer' ? 'Click' : 'Tap';
+if (DEVICE === 'computer') $('tipvol').textContent = 'Turn your speakers up, or use headphones.';
 const NAMES = ['C','C♯','D','E♭','E','F','F♯','G','A♭','A','B♭','B'];
 const RANGES = { high:[57,74], mid:[50,64], low:[43,60] }; // A3–D5, D3–E4, G2–C4
 const isSlide = () => opts.lv === 'slide'; // the Slides mini-game instead of a numbered level
@@ -554,6 +680,7 @@ let opts = { voice: center ? 'me' : 'high', level:'50', jump:'5', lv:'1', sound:
 try { Object.assign(opts, JSON.parse(localStorage.getItem('pm-opts') || '{}')); } catch {}
 if (opts.voice === 'me' && !center) opts.voice = 'high';
 if (!['sine', 'strings', 'piano'].includes(opts.sound)) opts.sound = 'strings'; // "warm" from the older version becomes strings
+if (!opts.s2) { opts.sound = 'strings'; opts.s2 = 1; } // strings became the default: switch everyone over once
 if (!HINT[opts.level]) opts.level = { '30': '35', '15': '25' }[opts.level] || '50'; // settings saved by the older version
 function setCenter(c) {
   center = c;
@@ -566,14 +693,24 @@ try { const o = localStorage.getItem('pm-oct'); if (o !== null) $('oct').checked
 /* ---------- the player's profile: points, ranks, achievements and what they've unlocked ----------
    Kept only on this device (localStorage). Nothing is sent anywhere. */
 const PROFILE0 = { name: '', title: 'Rookie', dot: '●', trail: 'plain', effect: 'flash', color: '', xp: 0, ach: {}, days: [], ema: null,
-  best: { session: 0, streak: 0, melody: 0, slide: 0, cents: null }, tot: { melodies: 0, notes: 0, slides3: 0, strict: 0, warm: 0, heard: 0 } };
+  open: 1, best: { session: 0, streak: 0, melody: 0, slide: 0, cents: null }, tot: { melodies: 0, notes: 0, slides3: 0, strict: 0, warm: 0, heard: 0 } };
 const freshProfile = () => JSON.parse(JSON.stringify(PROFILE0));
 let profile = freshProfile();
 try {
   const sv = JSON.parse(localStorage.getItem('pm-profile') || 'null');
   if (sv) profile = { ...profile, ...sv, best: { ...profile.best, ...sv.best }, tot: { ...profile.tot, ...sv.tot }, ach: { ...sv.ach }, days: [...(sv.days || [])] };
 } catch {}
-function saveProfile() { try { localStorage.setItem('pm-profile', JSON.stringify(profile)); } catch {} }
+function saveProfile() { try { localStorage.setItem('pm-profile', JSON.stringify(profile)); } catch {} pmHook('save'); }
+// Signed-in class accounts (cloud.js) hear about practice through this; without it the app works the same.
+function pmHook(type, data) { try { if (window.pmCloud) window.pmCloud.on(type, data); } catch {} }
+// Levels unlock one at a time: finish 5 melodies on a level to open the next. Singers who already climbed keep what they reached.
+profile.open = Math.max(1, Math.min(5, +profile.open || 1), profile.ach.lv5 ? 5 : profile.ach.lv3 ? 3 : 1);
+const isOpen = v => !/^[1-5]$/.test(v) || +v <= profile.open;
+if (!isOpen(opts.lv)) opts.lv = String(profile.open);
+function openLevel(n) {
+  if (n <= profile.open) return false;
+  profile.open = Math.min(5, n); saveProfile(); return true;
+}
 const RANKS = [
   { name: 'Bronze', xp: 0, icon: '🥉' }, { name: 'Silver', xp: 5000, icon: '🥈' }, { name: 'Gold', xp: 20000, icon: '🥇' },
   { name: 'Platinum', xp: 50000, icon: '💠' }, { name: 'Diamond', xp: 100000, icon: '💎' }
@@ -676,21 +813,30 @@ function paintSeg() {
   document.querySelectorAll('.seg[data-k]').forEach(g => g.querySelectorAll('button').forEach(b =>
     b.setAttribute('aria-pressed', String(b.dataset.v === opts[g.dataset.k]))));
   $('lvlhint').textContent = HINT[opts.level];
-  $('soundhint').textContent = SOUND_HINT[opts.sound] + ' Tap to hear it.';
+  $('soundhint').textContent = SOUND_HINT[opts.sound] + ` ${TAP} to hear it.`;
   const n = +opts.lv;
+  document.querySelectorAll('.seg[data-k=lv] button').forEach(b => {
+    const lk = !isOpen(b.dataset.v); b.classList.toggle('locked', lk);
+    b.setAttribute('aria-label', lk ? `Level ${b.dataset.v}, locked` : b.textContent);
+  });
   paintProfileBar();
   $('helpsw').checked = opts.help !== false;
+  paintDD();
   $('clefbox').hidden = opts.view !== 'staff';
   $('viewhint').textContent = opts.view === 'staff'
     ? 'Notes appear on a staff with the key signature; your voice still moves between the lines and spaces. Auto picks treble or bass clef from the notes. Tenor = treble clef that sounds an octave lower.'
     : 'Each note is a line; your voice moves above or below it.';
   if (isWarm()) { $('lvhint').textContent = 'Warm-up: sing any comfy note and the game starts there. Then follow it up and down in small steps. Great when matching a played note is still hard.'; return; }
   $('lvhint').textContent = isSlide() ? 'Explore your voice: trace mountains, waves and roller coasters by sliding smoothly up and down. Bigger “Jump” settings make bigger shapes.' : (n === 1 ? 'Level 1: one note at a time.' : `Level ${n}: hear ${n} notes, then sing them back in order.`) +
-    (n < 5 ? ' Finish 5 to move up a level.' : ' The top level.');
+    (n < 5 ? (n < profile.open ? ' Finish 5 to move up a level.' : ` Finish 5 to unlock Level ${n + 1}.`) : ' The top level.');
 }
 document.querySelectorAll('.seg[data-k]').forEach(g => g.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.v === 'me' && !center) { openFind(); return; }
+  if (g.dataset.k === 'lv' && !isOpen(b.dataset.v)) {
+    $('lvhint').textContent = `🔒 Level ${b.dataset.v} is locked. Finish 5 melodies on Level ${profile.open} to unlock Level ${profile.open + 1}.`;
+    return;
+  }
   opts[g.dataset.k] = b.dataset.v;
   if (g.dataset.k === 'level' && b.dataset.v === '75') { $('oct').checked = true; try { localStorage.setItem('pm-oct', '1'); } catch {} } // Beginner: any octave counts
   saveOpts(); paintSeg();
@@ -709,14 +855,47 @@ async function previewSound() {
     if (opts.sound !== k) return; // they picked something else while it loaded
   }
   const r = RANGES[opts.voice] || RANGES.high, m = r[0] + 2, t = ac.currentTime + 0.05;
-  toneNode = voice([m, m + 7, m].map((n, i) => ({ m: n, s: t + i * 0.55, e: t + i * 0.55 + 0.48 })));
+  toneNode = voice([m, m + 7, m].map((n, i) => ({ m: n, s: t + i * 0.55, e: t + (i + 1) * 0.55 })));
 }
+// Teachers: press and hold the "Level" heading for 3 seconds to unlock every level for this singer.
+{
+  let t = null;
+  const stop = () => { clearTimeout(t); t = null; };
+  $('l-stage').addEventListener('pointerdown', () => {
+    stop();
+    t = setTimeout(() => {
+      t = null;
+      if (profile.open >= 5) { toast('All levels are already unlocked'); return; }
+      if (!confirm(`Teacher unlock: open all 5 levels for ${profile.name || 'this singer'}?`)) return;
+      profile.open = 5; saveProfile(); paintSeg(); toast('🔓 All levels unlocked');
+    }, 3000);
+  });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => $('l-stage').addEventListener(ev, stop));
+  $('l-stage').addEventListener('contextmenu', e => e.preventDefault());
+}
+// The value shown on each closed drop-down row.
+function paintDD() {
+  const pick = k => { const b = document.querySelector(`.seg[data-k=${k}] button[aria-pressed=true]`); return b ? b.textContent.replace(/^[^A-Za-z]+/, '') : ''; };
+  $('v-level').textContent = pick('level');
+  $('v-sound').textContent = pick('sound');
+  $('v-jump').textContent = pick('jump');
+  $('v-view').textContent = opts.view === 'staff' ? `Sheet music · ${pick('clef')}` : 'Lines';
+  const on = [['oct', 'Any octave'], ['along', 'Play along'], ['helpsw', 'Hints']].filter(([id]) => $(id).checked).map(x => x[1]);
+  $('v-help').textContent = on.length ? on.join(' · ') : 'Off';
+}
+['oct', 'along', 'helpsw'].forEach(id => $(id).addEventListener('change', paintDD));
+// Choosing an option closes its drop-down, except picking sheet music, which opens the clef choice.
+document.querySelectorAll('.dd .seg').forEach(g => g.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b || (g.dataset.k === 'view' && b.dataset.v === 'staff')) return;
+  const d = g.closest('details'); setTimeout(() => { d.open = false; }, 350);
+}));
 function saveOpts() { try { localStorage.setItem('pm-opts', JSON.stringify(opts)); } catch {} }
 // Play along: one setting, shown as a switch on the settings page and a button during the game.
 function setAlong(on) {
   opts.along = !!on; saveOpts();
   $('along').checked = opts.along;
   $('alongbtn').setAttribute('aria-pressed', String(opts.along));
+  paintDD();
 }
 setAlong(opts.along);
 $('along').addEventListener('change', () => setAlong($('along').checked));
@@ -838,10 +1017,10 @@ function sampleVoice(set, notes) {
     src.playbackRate.value = 2 ** ((m - p.s) / 12 - dev / 1200);
     g.gain.setValueAtTime(0, s);
     g.gain.linearRampToValueAtTime(1, s + set.attack);
-    g.gain.setValueAtTime(1, e - set.release);
-    g.gain.linearRampToValueAtTime(0, e);
+    g.gain.setValueAtTime(1, e);
+    g.gain.linearRampToValueAtTime(0, e + set.release); // fades under the next note's start, so a melody has no gaps
     src.connect(g).connect(out);
-    src.start(s, set.offset); src.stop(e + 0.05);
+    src.start(s, set.offset); src.stop(e + set.release + 0.05);
     return src;
   });
   return { stop() { srcs.forEach(x => { try { x.stop(); } catch {} }); } };
@@ -864,13 +1043,16 @@ function voice(notes) {
   if (w) o.setPeriodicWave(w); else o.type = 'sine';
   const peak = kind === 'sine' ? 0.5 : 0.42;
   g.gain.setValueAtTime(0, ac.currentTime);
-  for (const { m, s, e } of notes) {
-    o.frequency.setValueAtTime(midiHz(m), s);
-    g.gain.setValueAtTime(0, s);
-    g.gain.linearRampToValueAtTime(peak, s + 0.04);
-    g.gain.setValueAtTime(peak, e - 0.08);
-    g.gain.linearRampToValueAtTime(0, e);
-  }
+  notes.forEach(({ m, s, e }, i) => {
+    const tied = i > 0 && Math.abs(notes[i - 1].e - s) < 0.01, next = notes[i + 1], toNext = next && Math.abs(next.s - e) < 0.01;
+    if (tied) o.frequency.setTargetAtTime(midiHz(m), s, 0.012); // slip straight to the next pitch, no silence
+    else {
+      o.frequency.setValueAtTime(midiHz(m), s);
+      g.gain.setValueAtTime(0, s);
+      g.gain.linearRampToValueAtTime(peak, s + 0.04);
+    }
+    if (!toNext) { g.gain.setValueAtTime(peak, e - 0.08); g.gain.linearRampToValueAtTime(0, e); }
+  });
   o.connect(g).connect(ac.destination);
   o.start(notes[0].s); o.stop(notes[notes.length - 1].e + 0.02);
   return o;
@@ -1038,9 +1220,9 @@ function playSeq() {
   if (toneNode) try { toneNode.stop(); } catch {}
   const n = seq.length;
   noteDur = n === 1 ? 1.6 : 0.85;
-  const gap = 0.12, t0 = ac.currentTime + 0.05;
-  const total = n * (noteDur + gap);
-  toneNode = voice(seq.map((m, i) => ({ m: m + 12 * voiceOct, s: t0 + i * (noteDur + gap), e: t0 + i * (noteDur + gap) + noteDur })));
+  const t0 = ac.currentTime + 0.05; // notes run back to back, no silence between them
+  const total = n * noteDur;
+  toneNode = voice(seq.map((m, i) => ({ m: m + 12 * voiceOct, s: t0 + i * noteDur, e: t0 + (i + 1) * noteDur })));
   toneStart = performance.now() + 50;
   toneUntil = toneStart + total * 1000 + 250; // ignore mic while the tones (and their echo) play
   phase = 'tone'; held = 0;
@@ -1069,7 +1251,7 @@ const TALK = 5; // seconds of talking to measure
 let recording = false;
 let firstRun = false; // the very first visit: name, then Find my voice, before the settings
 function openFind() {
-  $('flead').textContent = firstRun && profile.name ? `Hi, ${profile.name}! Tap the button, then read this out loud in your normal talking voice:` : 'Tap the button, then read this out loud in your normal talking voice:';
+  $('flead').textContent = firstRun && profile.name ? `Hi, ${profile.name}! ${TAP} the button, then read this out loud in your normal talking voice:` : `${TAP} the button, then read this out loud in your normal talking voice:`;
   $('fres').hidden = true; $('rec').hidden = false; $('rec').disabled = false;
   $('fbar').style.width = '0'; $('fstat').textContent = '';
   show('find');
@@ -1206,7 +1388,7 @@ function draw(curM) {
   staffOn = opts.view === 'staff' && key != null;
   if (staffOn) staffLayout();
   const tol = +opts.level / 100, win = phase === 'win', n = seq.length;
-  const playing = phase === 'tone' ? Math.floor((performance.now() - toneStart) / ((noteDur + 0.12) * 1000)) : -1;
+  const playing = phase === 'tone' ? Math.floor((performance.now() - toneStart) / (noteDur * 1000)) : -1;
 
   // semitone guide lines
   cx.lineWidth = 1;
@@ -1217,7 +1399,7 @@ function draw(curM) {
     }
     cx.font = '700 13px Nunito,system-ui,sans-serif';
     cx.fillStyle = win ? 'rgba(255,255,255,.6)' : P.label; cx.textBaseline = 'top';
-    cx.fillText('higher ↑', 10, 64); cx.textBaseline = 'bottom'; cx.fillText('lower ↓', 10, H - 10);
+    cx.fillText('higher ↑', 10, 64); cx.textBaseline = 'bottom'; cx.fillText('lower ↓', 10, H - 58);
   }
 
   // tolerance band around the note being sung
@@ -1402,7 +1584,7 @@ function drawSlide(curM, now) {
   cx.lineWidth = 1; cx.strokeStyle = win ? 'rgba(255,255,255,.18)' : P.grid;
   for (let m = Math.ceil(vMid - vSpan - 2); m <= vMid + vSpan + 2; m++) { const y = yOf(m); cx.beginPath(); cx.moveTo(0, y); cx.lineTo(W, y); cx.stroke(); }
   cx.font = '700 13px Nunito,system-ui,sans-serif'; cx.fillStyle = win ? 'rgba(255,255,255,.6)' : P.label;
-  cx.textBaseline = 'top'; cx.fillText('higher ↑', 10, 64); cx.textBaseline = 'bottom'; cx.fillText('lower ↓', 10, H - 10);
+  cx.textBaseline = 'top'; cx.fillText('higher ↑', 10, 64); cx.textBaseline = 'bottom'; cx.fillText('lower ↓', 10, H - 58);
 
   // the path, with a soft band showing how close counts
   const path = () => { cx.beginPath(); for (let i = 0; i <= 200; i++) { const t = i / 200; i ? cx.lineTo(xOfT(t), yOf(slideM(t))) : cx.moveTo(xOfT(t), yOf(slideM(t))); } };
@@ -1467,6 +1649,7 @@ function noteDone() { // called once when a note has been held long enough
   const acc = Math.max(0, 1 - avg / 50), speed = Math.max(0, Math.min(1, (6 - lockSec) / 5)), steady = Math.max(0, 1 - sd / 25);
   melNotes.push({ pts: Math.round(100 + 60 * acc + 50 * speed + 30 * steady), avg });
   if (battle || !sess) return;
+  pmHook('note', { avg });
   profile.tot.notes++; sess.cents.push(avg); sess.win.push(avg);
   earn('first');
   if (avg <= 5) earn('bullseye');
@@ -1486,6 +1669,7 @@ const turnPoints = () => Math.round(melNotes.reduce((a, x) => a + x.pts, 0) * (S
 function melodyWin() {
   const base = turnPoints(); melNotes = [];
   if (battle || !sess) return { pts: base, mult: 1 };
+  pmHook('melody');
   sess.streak++; sess.melodies++;
   const mult = 1 + 0.1 * Math.min(10, sess.streak - 1), pts = Math.round(base * mult);
   profile.tot.melodies++;
@@ -1504,6 +1688,7 @@ function melodyWin() {
 function slideDone(pct, stars) {
   const base = Math.round(pct * 3 * (STRICT_MULT[opts.level] || 1));
   if (battle || !sess) return { pts: base, mult: 1 };
+  pmHook('slide', { stars });
   sess.streak = stars >= 2 ? sess.streak + 1 : 0;
   const mult = sess.streak ? 1 + 0.1 * Math.min(10, sess.streak - 1) : 1, pts = Math.round(base * mult);
   if (stars === 3) { earn('slide3'); if (++profile.tot.slides3 >= 5) earn('slide5'); }
@@ -1820,6 +2005,7 @@ function octVote(c) {
 // Effort counts too: every 10 seconds of singing earns a little XP, and 5 minutes earns Hard Worker.
 function effort(dt) {
   if (battle || !sess) return;
+  pmHook('voiced', dt);
   sess.voiced += dt; sess.effort += dt;
   if (sess.effort >= 10) { sess.effort -= 10; addXP(20); }
   if (sess.voiced >= 300) earn('persist');
@@ -2135,7 +2321,9 @@ function loop(now) {
         document.body.classList.add('win');
         if (isWarm()) warmWin();
         if (!isWarm() && lvDone >= PER_LEVEL && lv() < 5) {
+          const fresh = openLevel(lv() + 1);
           opts.lv = String(lv() + 1); lvDone = 0; saveOpts(); lastNote = null; key = null; // new level, new key
+          if (fresh) toast(`🔓 Level ${lv()} unlocked!`);
           $('msg').textContent = `Level ${lv() - 1} complete!`;
           $('sub').textContent = `Next up: Level ${lv()} · ${lv()} notes`;
           winFor = 2800;
@@ -2161,6 +2349,15 @@ function loop(now) {
   draw(curM);
 }
 
+/* ---------- keyboard shortcuts on a computer ---------- */
+document.addEventListener('keydown', e => {
+  if (!$('game').classList.contains('on') || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+  const btn = { ' ': 'replay', n: 'skip', N: 'skip', h: 'hearbtn', H: 'hearbtn', p: 'alongbtn', P: 'alongbtn', Escape: 'quit' }[e.key];
+  if (!btn || $(btn).hidden || $(btn).disabled) return;
+  e.preventDefault(); $(btn).click();
+});
+
 /* ---------- first visit: name, then Find my voice, before the settings ---------- */
 $('wname').addEventListener('input', () => { $('wgo').disabled = !$('wname').value.trim(); });
 $('wname').addEventListener('keydown', e => { if (e.key === 'Enter' && !$('wgo').disabled) $('wgo').click(); });
@@ -2170,7 +2367,7 @@ $('wgo').addEventListener('click', () => {
 });
 /* ---------- several singers on one phone ----------
    The current singer lives in the usual keys; everyone else waits in pm-singers until they pick their name. */
-const SINGER_KEYS = ['pm-profile', 'pm-center', 'pm-opts', 'pm-oct'];
+const SINGER_KEYS = ['pm-profile', 'pm-center', 'pm-opts', 'pm-oct', 'pm-uid']; // pm-uid: the class account this singer signed in with
 const singers = () => { try { return JSON.parse(localStorage.getItem('pm-singers') || '{}'); } catch { return {}; } };
 function stashSinger() { // put the current singer away, if they have a name
   if (!profile.name) return;
@@ -2203,6 +2400,32 @@ $('wgo').addEventListener('click', e => {
   if (singers()[id]) { e.stopImmediatePropagation(); useSinger(id); }
 }, true);
 paintSaved();
+// What cloud.js may see and do: read and replace this singer's progress, and finish setup after signing in.
+window.PM = {
+  get profile() { return profile; },
+  setProfile(p) {
+    const f = freshProfile();
+    profile = { ...f, ...p, best: { ...f.best, ...p.best }, tot: { ...f.tot, ...p.tot }, ach: { ...p.ach }, days: [...(p.days || [])] };
+    profile.open = Math.max(1, Math.min(5, +profile.open || 1), profile.ach.lv5 ? 5 : profile.ach.lv3 ? 3 : 1);
+    saveProfile(); paintSeg();
+  },
+  get center() { return center; },
+  setCenter(c) {
+    if (!(c >= 36 && c <= 80)) return;
+    setCenter(c); try { localStorage.setItem('pm-center', c); } catch {}
+    opts.voice = 'me'; saveOpts(); paintSeg();
+  },
+  get lv() { return opts.lv; },
+  get battle() { return !!battle; },
+  inGame: () => $('game').classList.contains('on'),
+  onSetup: () => $('setup').classList.contains('on'),
+  firstRun: () => firstRun || $('welcome').classList.contains('on'),
+  route() { // after signing in during first-time setup: find their voice if needed, otherwise straight to settings
+    if (!center) { firstRun = true; openFind(); } else { firstRun = false; show('setup'); paintSeg(); }
+  },
+  toast: t => toast(t), esc, noteName: m => noteName(m),
+  keys: SINGER_KEYS
+};
 if (!profile.name || !center) {
   firstRun = true;
   if (profile.name) openFind(); // they gave a name before but never finished finding their voice
@@ -2210,5 +2433,6 @@ if (!profile.name || !center) {
 } else show('setup');
 }
 </script>
+<script type="module" src="cloud.js"></script>
 </body>
 </html>
